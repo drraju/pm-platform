@@ -27,7 +27,6 @@ export {
 export { CommandPalette } from "./components/CommandPalette";
 export {
   createDashboardCommandProvider,
-  createExecutiveCommandProvider,
   createNavigationCommandProviders,
   createPlanningCommandProvider,
   createPortfolioCommandProvider,

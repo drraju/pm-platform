@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { AppShell } from "@/components/layout/app-shell";
 import { isNavigationItemActive } from "@/components/layout/app-navigation";
-import { getWorkspaceContext } from "@/components/layout/workspace-context";
+import { getWorkspaceContext, showsWorkspaceBreadcrumb } from "@/components/layout/workspace-context";
 
 const authMocks = vi.hoisted(() => ({
   getAuthMe: vi.fn(),
@@ -335,6 +335,9 @@ describe("workspace route context", () => {
       description: "Project execution",
       title: "Today",
     });
+    expect(showsWorkspaceBreadcrumb("/today")).toBe(false);
+    expect(showsWorkspaceBreadcrumb("/projects")).toBe(false);
+    expect(showsWorkspaceBreadcrumb("/projects/project-1/plan")).toBe(true);
   });
 
   it("labels Programs without calling it Dashboard", () => {

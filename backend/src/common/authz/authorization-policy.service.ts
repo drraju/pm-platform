@@ -323,6 +323,39 @@ export class AuthorizationPolicyService {
     );
   }
 
+  /**
+   * People on the actor's projects whose global role is customer or partner.
+   * Always includes the actor, so a contact still sees work assigned to them
+   * when teammate roles are not loaded.
+   */
+  async externalTeamAssigneeIds(
+    actor: AuthorizationActor,
+  ): Promise<Set<string>> {
+    const assigneeIds = new Set<string>([actor.userId]);
+    const memberships = await this.projectMembersRepository.find({
+      select: { projectId: true },
+      where: { userId: actor.userId },
+    });
+    const projectIds = [
+      ...new Set(memberships.map((membership) => membership.projectId)),
+    ];
+    if (projectIds.length === 0) {
+      return assigneeIds;
+    }
+
+    const teammates = await this.projectMembersRepository.find({
+      relations: { user: { role: true } },
+      where: { projectId: In(projectIds) },
+    });
+    for (const member of teammates) {
+      const roleName = member.user?.role?.name;
+      if (roleName === UserRole.Customer || roleName === UserRole.Partner) {
+        assigneeIds.add(member.userId);
+      }
+    }
+    return assigneeIds;
+  }
+
   async canMutateProjectDomain(
     actor: AuthorizationActor | undefined,
   ): Promise<boolean> {

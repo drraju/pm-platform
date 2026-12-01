@@ -224,8 +224,13 @@ export class TasksService {
       });
     }
     if (await this.authorizationPolicyService.isExternalActor(actor)) {
-      taskQuery.andWhere('task.assignee_id = :externalActorId', {
-        externalActorId: actor!.userId,
+      const assigneeIds = [
+        ...(await this.authorizationPolicyService.externalTeamAssigneeIds(
+          actor!,
+        )),
+      ];
+      taskQuery.andWhere('task.assignee_id IN (:...externalAssigneeIds)', {
+        externalAssigneeIds: assigneeIds,
       });
     }
 
@@ -241,8 +246,23 @@ export class TasksService {
     query: MyTasksQueryDto = {},
     actor?: ProjectVisibilityActor,
   ): Promise<Task[]> {
+    const external = await this.authorizationPolicyService.isExternalActor(
+      actor,
+    );
+    const externalAssigneeIds = external
+      ? [
+          ...(await this.authorizationPolicyService.externalTeamAssigneeIds(
+            actor!,
+          )),
+        ]
+      : [];
     const taskQuery = this.createVisibleTasksQuery()
-      .where('task.assignee_id = :userId', { userId })
+      .where(
+        external
+          ? 'task.assignee_id IN (:...externalAssigneeIds)'
+          : 'task.assignee_id = :userId',
+        external ? { externalAssigneeIds } : { userId },
+      )
       .andWhere('task.task_kind = :operationalKind', {
         operationalKind: TaskKind.Standard,
       })
@@ -273,10 +293,12 @@ export class TasksService {
     const tasks = await taskQuery.getMany();
     const tasksWithContext = await this.includePersonalTaskContext(tasks);
     const decorated = await this.attachLatestExecutionUpdates(tasksWithContext);
-    const visibleTasks = (await this.authorizationPolicyService.isExternalActor(
-      actor,
-    ))
-      ? decorated.filter((task) => task.assigneeId === actor!.userId)
+    const visibleTasks = external
+      ? decorated.filter(
+          (task) =>
+            Boolean(task.assigneeId) &&
+            externalAssigneeIds.includes(task.assigneeId!),
+        )
       : decorated;
     return this.projectTasksForActor(visibleTasks, actor);
   }
@@ -331,11 +353,12 @@ export class TasksService {
 
     await this.ensureTaskCapability('task.view', task, actor);
 
-    if (
-      (await this.authorizationPolicyService.isExternalActor(actor)) &&
-      task.assigneeId !== actor!.userId
-    ) {
-      throw new NotFoundException(`Task ${id} not found`);
+    if (await this.authorizationPolicyService.isExternalActor(actor)) {
+      const assigneeIds =
+        await this.authorizationPolicyService.externalTeamAssigneeIds(actor!);
+      if (!task.assigneeId || !assigneeIds.has(task.assigneeId)) {
+        throw new NotFoundException(`Task ${id} not found`);
+      }
     }
 
     return this.projectTaskForActor(
@@ -924,12 +947,16 @@ export class TasksService {
     actor?: ProjectVisibilityActor,
   ): Promise<Task[]> {
     if (
-      !(await this.authorizationPolicyService.isCustomerOnly(actor)) ||
+      !(await this.authorizationPolicyService.isExternalActor(actor)) ||
       !actor
     ) {
       return tasks;
     }
-    const ownTasks = tasks.filter((task) => task.assigneeId === actor.userId);
+    const assigneeIds =
+      await this.authorizationPolicyService.externalTeamAssigneeIds(actor);
+    const ownTasks = tasks.filter(
+      (task) => Boolean(task.assigneeId) && assigneeIds.has(task.assigneeId!),
+    );
     const decisions = await Promise.all(
       [...new Set(ownTasks.map((task) => task.projectId))].map(
         async (projectId) => {

@@ -63,7 +63,6 @@ export default function ProgramsPage() {
     <div className="space-y-6">
       <PageHeader
         description="Projects grouped for leadership. The overdue count is the same one Today uses."
-        eyebrow="Programs"
         title="Programs"
       />
       {error ? <p className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}

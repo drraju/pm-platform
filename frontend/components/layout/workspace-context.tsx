@@ -24,6 +24,9 @@ export function WorkspaceContextBar({ pathname }: { pathname: string }) {
     return () => window.removeEventListener("pm-project-name", read);
   }, [pathname]);
 
+  if (!showsWorkspaceBreadcrumb(pathname, projectName)) {
+    return null;
+  }
   const context = getWorkspaceContext(pathname, projectName);
 
   return (
@@ -57,6 +60,10 @@ export function WorkspaceContextBar({ pathname }: { pathname: string }) {
       </div>
     </div>
   );
+}
+
+export function showsWorkspaceBreadcrumb(pathname: string, projectName?: string | null) {
+  return getWorkspaceContext(pathname, projectName).breadcrumbs.length > 1;
 }
 
 export function getWorkspaceContext(pathname: string, projectName?: string | null): WorkspaceContext {

@@ -89,7 +89,7 @@ export function TodayList({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-950">Today</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-950">Today</h1>
           <p className="mt-1 text-sm text-slate-600">{headline}</p>
         </div>
         <label className="text-sm font-medium text-slate-700">

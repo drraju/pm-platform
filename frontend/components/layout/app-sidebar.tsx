@@ -52,9 +52,6 @@ export function AppSidebar({
               <span className="mt-0.5 block text-lg font-semibold tracking-tight text-slate-950">
                 PM Platform
               </span>
-              <span className="mt-0.5 block text-xs text-slate-500">
-                Enterprise workspace
-              </span>
             </>
           )}
         </Link>

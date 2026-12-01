@@ -39,7 +39,7 @@ describe("contextual application commands", () => {
     expect(missingPermission.filterCommands("new project")).toEqual([]);
   });
 
-  it("targets Planning, RAID, and overview routes for the current project", () => {
+  it("targets Plan, RAID, and overview routes for the current project", () => {
     const registry = createRegistry("/projects/project-42/planning", [
       "project.read",
       "raid.read",
@@ -47,7 +47,7 @@ describe("contextual application commands", () => {
     const commands = registry.getEnabledCommands();
 
     expect(findCommand(commands, "planning.open").navigationTarget).toBe(
-      "/projects/project-42/planning",
+      "/projects/project-42/plan",
     );
     expect(findCommand(commands, "raid.open").navigationTarget).toBe(
       "/projects/project-42/raid",

@@ -136,7 +136,7 @@ describe("CommandPalette", () => {
 
     expect(screen.getAllByRole("option")).toHaveLength(1);
     expect(
-      screen.getByRole("option", { name: /Executive Dashboard/i }),
+      screen.getByRole("option", { name: /Go to Programs/i }),
     ).toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: "no matching command" } });
@@ -156,7 +156,7 @@ describe("CommandPalette", () => {
     const search = screen.getByRole("combobox", { name: "Search commands" });
 
     expect(
-      screen.getByRole("option", { name: /^Go to Dashboard\b/i }),
+      screen.getByRole("option", { name: /^Go to Today\b/i }),
     ).toHaveAttribute("aria-selected", "true");
     fireEvent.keyDown(search, { key: "ArrowUp" });
     expect(
@@ -165,19 +165,19 @@ describe("CommandPalette", () => {
     fireEvent.keyDown(search, { key: "ArrowDown" });
     fireEvent.keyDown(search, { key: "ArrowDown" });
     expect(
-      screen.getByRole("option", { name: /Executive Dashboard/i }),
+      screen.getByRole("option", { name: /^Go to Programs\b/i }),
     ).toHaveAttribute("aria-selected", "true");
     expect(search).toHaveAttribute(
       "aria-activedescendant",
       screen
-        .getByRole("option", { name: /Executive Dashboard/i })
+        .getByRole("option", { name: /^Go to Programs\b/i })
         .getAttribute("id"),
     );
 
     fireEvent.keyDown(search, { key: "Enter" });
 
     await waitFor(() => {
-      expect(navigationMocks.push).toHaveBeenCalledWith("/executive");
+      expect(navigationMocks.push).toHaveBeenCalledWith("/programs");
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
@@ -186,10 +186,10 @@ describe("CommandPalette", () => {
     renderShell();
     fireEvent.click(openPaletteButton());
 
-    fireEvent.click(screen.getByRole("option", { name: /Portfolio/i }));
+    fireEvent.click(screen.getByRole("option", { name: /^Go to Programs\b/i }));
 
     await waitFor(() => {
-      expect(navigationMocks.push).toHaveBeenCalledWith("/portfolio");
+      expect(navigationMocks.push).toHaveBeenCalledWith("/programs");
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
@@ -197,7 +197,7 @@ describe("CommandPalette", () => {
   it("records successful commands newest first without duplicates", async () => {
     renderShell();
     fireEvent.click(openPaletteButton());
-    fireEvent.click(screen.getByRole("option", { name: /Portfolio/i }));
+    fireEvent.click(screen.getByRole("option", { name: /^Go to Programs\b/i }));
 
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
@@ -206,10 +206,10 @@ describe("CommandPalette", () => {
 
     const recent = screen.getByRole("group", { name: "Recent" });
     expect(within(recent).getAllByRole("option")[0]).toHaveAccessibleName(
-      /Portfolio/i,
+      /Go to Programs/i,
     );
 
-    fireEvent.click(within(recent).getByRole("option", { name: /Portfolio/i }));
+    fireEvent.click(within(recent).getByRole("option", { name: /^Go to Programs\b/i }));
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
@@ -226,18 +226,18 @@ describe("CommandPalette", () => {
     const firstRender = renderShell();
     fireEvent.click(openPaletteButton());
     fireEvent.click(
-      screen.getByRole("button", { name: /add go to portfolio to favorites/i }),
+      screen.getByRole("button", { name: /add go to programs to favorites/i }),
     );
     fireEvent.click(
-      screen.getByRole("button", { name: /add go to dashboard to favorites/i }),
+      screen.getByRole("button", { name: /add go to today to favorites/i }),
     );
 
     const favorites = screen.getByRole("group", { name: "Favorites" });
     expect(
       within(favorites).getAllByRole("option").map((option) => option.textContent),
     ).toEqual([
-      expect.stringContaining("Go to Dashboard"),
-      expect.stringContaining("Go to Portfolio"),
+      expect.stringContaining("Go to Programs"),
+      expect.stringContaining("Go to Today"),
     ]);
     expect(screen.getByText("Favorites")).toBeInTheDocument();
 
@@ -247,7 +247,7 @@ describe("CommandPalette", () => {
 
     expect(
       screen.getByRole("button", {
-        name: /remove go to dashboard from favorites/i,
+        name: /remove go to today from favorites/i,
       }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(window.localStorage.getItem(commandExperienceStorageKey)).toContain(
@@ -264,7 +264,7 @@ describe("CommandPalette", () => {
 
     expect(
       screen.getByRole("button", {
-        name: /remove go to dashboard from favorites/i,
+        name: /remove go to today from favorites/i,
       }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("group", { name: "Favorites" })).toBeInTheDocument();
@@ -507,7 +507,7 @@ describe("CommandPalette", () => {
       permissionKeys: ["dashboard.view"],
     });
 
-    expect(registry.getCommands()).toHaveLength(8);
+    expect(registry.getCommands()).toHaveLength(7);
     expect(registry.getEnabledCommands().map(({ id }) => id)).toEqual([
       "dashboard.open",
     ]);

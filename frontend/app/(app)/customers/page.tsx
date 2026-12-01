@@ -16,7 +16,7 @@ const filters = ["active", "prospect", "paused", "closed", "all"] as const;
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<ApiCustomer[]>([]);
   const [canManage, setCanManage] = useState(false);
-  const [status, setStatus] = useState<(typeof filters)[number]>("all");
+  const [status, setStatus] = useState<(typeof filters)[number]>("active");
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,7 +73,6 @@ export default function CustomersPage() {
           ) : null
         }
         description="One list for sales, customer success, and delivery."
-        eyebrow="Customers"
         title="Customers"
       />
 

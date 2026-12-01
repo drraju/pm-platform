@@ -37,6 +37,7 @@ export default function ProjectPlanPage() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [canEditDates, setCanEditDates] = useState(false);
   const [canComment, setCanComment] = useState(false);
+  const [externalContact, setExternalContact] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,6 +63,7 @@ export default function ProjectPlanPage() {
     setCurrentUserId(userId);
     const keys = authMe.permissions.map((permission) => permission.key);
     const contact = isExternalContact(authMe.roles);
+    setExternalContact(contact);
     setCanEditDates(isLead && !contact);
     setCanComment(
       !contact &&
@@ -88,7 +90,7 @@ export default function ProjectPlanPage() {
   }, [load]);
 
   function canEditStatus(task: ApiTask) {
-    if (isWorkContainer(task, tasks)) return false;
+    if (externalContact || isWorkContainer(task, tasks)) return false;
     if (canEditDates) return true;
     return Boolean(currentUserId && task.assigneeId === currentUserId);
   }

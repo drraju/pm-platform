@@ -15,6 +15,7 @@ Start there for architecture notes, development workflow, user guides, release s
 | `backend/` | NestJS API, domain modules, TypeORM entities, and backend tests. |
 | `frontend/` | Next.js application, feature modules, shared components, and frontend tests. |
 | `docs/` | Product, architecture, development, release, and user-guide documentation. |
+| `archive/` | Retired screens kept for reference. Not part of the build. |
 | `docker-compose.yml` | Local Docker deployment entrypoint. |
 
 ## Technology Stack
@@ -29,7 +30,10 @@ Start there for architecture notes, development workflow, user guides, release s
 See [docs/README.md](docs/README.md) for the maintained documentation map.
 
 ## Developer Setup
+
+```bash
 cp .env.example .env
 docker compose up -d
 cd backend && npm run start:dev
 cd frontend && npm run dev
+```

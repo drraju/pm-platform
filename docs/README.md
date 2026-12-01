@@ -1,6 +1,8 @@
 # Product docs
 
-These documents replace the previous docs tree. That tree described a different product: one canonical role per person, a sidebar of unfinished rooms, and a pile of historical reports. It is still in git history. Application code is unchanged.
+These documents describe the product a person uses: Today, Projects, Plan, Board, RAID, Customers, Programs, and People.
+
+Retired screens are in [archive](../archive/README.md). Old addresses still open the current screen. Application routes for those addresses stay in the app as short redirects.
 
 Read in this order:
 
@@ -20,6 +22,7 @@ Read in this order:
 | `product/` | The target experience, roles, and shared objects. |
 | `research/` | Patterns from products people already know. |
 | `milestones/` | The only implementation queue. |
+| `../archive/` | Retired code. Not imported and not built. |
 
 ## How to use a milestone
 

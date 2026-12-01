@@ -33,7 +33,7 @@ Removed from the primary sidebar, compared with 29 Oct 2026: Home, Dashboard, Po
 
 Left: the product name, which returns to the person's landing screen.
 
-Center: search, once the search milestone ships. Until then the control is absent. It does not open a command list labeled as search.
+Center: search. It finds customers, projects, and work. The command list, opened from search, goes to Today, Projects, Programs, the current Plan, and RAID. It does not offer a separate Dashboard, Portfolio, or Executive destination.
 
 Right: the person's name, and Sign out. Notifications appear here only after that milestone, and only when there is a real list. The disabled AI Assistant is removed.
 
@@ -58,8 +58,9 @@ Opened from Projects, or from a customer. Tabs, in order:
 | Plan | Plan | Outline and Timeline of the same work items. Summary rows are containers. Depends on is a column on the outline |
 | Board | Board | The same work items in columns Not started, Doing, Blocked, Done |
 | Team | Projects | Lead, contributors, viewers |
+| RAID | RAID | Risks, issues, assumptions, and dependencies for this project |
 
-Documents, RAID, forecast, and baseline are not tabs in this set. Add another tab only with a milestone that names it.
+Documents, forecast, and baseline are not tabs. Add another tab only with a milestone that names it.
 
 Clicking a work item on Today, the plan, or the board opens the same panel beside the list. It does not navigate away. A comment does not change status. A container does not take comments. A customer contact does not see comments.
 
@@ -78,7 +79,7 @@ The page title is the project name. The breadcrumb is Projects / project name / 
 
 ## Today
 
-Scope is Mine by default. Choosing a project is a filter, not a second product. No typed percent. The overdue chip equals the executive and overview count. A comment does not change status.
+Scope is Mine by default. Choosing a project is a filter, not a second product. Inside a project, Phase is a second filter: All phases, or one phase such as Integrations or Use cases. Collapse all folds the groups to their titles. Expand all, or the group title, opens the rows so owner, status, due, and next step can be set. No typed percent. The overdue line and the status chips follow the selected phase. A comment does not change status.
 
 Mine is one list. Columns: work, project, customer, owner, status, due, next step. Status, due date, and next step are edited on the row. The title opens the side panel.
 

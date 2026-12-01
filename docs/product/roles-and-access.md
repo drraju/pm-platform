@@ -87,7 +87,7 @@ Screens check permission keys returned with the session. Roles grant those keys.
 
 ## External customers
 
-Not a milestone until the wall is real. They are viewers on named projects, with no global internal role, no customer book, and no RAID. Do not invite them before that milestone.
+A customer or partner signs in with Google or a local password, the same session as everyone else. They are viewers on the projects they were added to. On those projects they see tasks assigned to themselves and to other customer or partner members, the project name and dates, and the delivery lead. They do not see internal tasks, the rest of the team, RAID, commercial notes, the customer book, or any project they were not added to.
 
 ## Worked examples
 

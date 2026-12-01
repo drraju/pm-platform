@@ -461,7 +461,10 @@ export class ProjectsService {
     });
 
     const external = await this.authorizationPolicyService.isExternalActor(actor);
-    return members.map((member) =>
+    const visibleMembers = external
+      ? members.filter((member) => this.isRelevantToExternalContact(member))
+      : members;
+    return visibleMembers.map((member) =>
       this.toProjectMemberResponse(member, {
         includeEmail:
           !external ||
@@ -516,8 +519,14 @@ export class ProjectsService {
 
     const external =
       await this.authorizationPolicyService.isExternalActor(actor);
-    const customer = await this.authorizationPolicyService.isCustomerOnly(actor);
-    if (customer && query.assigneeId && query.assigneeId !== actor!.userId) {
+    const teamIds = external
+      ? [
+          ...(await this.authorizationPolicyService.externalTeamAssigneeIds(
+            actor!,
+          )),
+        ]
+      : null;
+    if (teamIds && query.assigneeId && !teamIds.includes(query.assigneeId)) {
       return [];
     }
 
@@ -526,10 +535,13 @@ export class ProjectsService {
       relations: { assignee: true, project: true },
       where: {
         projectId,
-        ...(external ? { assigneeId: actor!.userId } : {}),
+        ...(teamIds
+          ? {
+              assigneeId: teamIds.length === 1 ? teamIds[0] : In(teamIds),
+            }
+          : {}),
         ...(query.status ? { status: query.status } : {}),
         ...(query.assigneeId ? { assigneeId: query.assigneeId } : {}),
-        ...(customer ? { assigneeId: actor!.userId } : {}),
         ...(query.priority ? { priority: query.priority } : {}),
       },
     });
@@ -2250,9 +2262,9 @@ export class ProjectsService {
     const loaded = await this.projectsRepository.find({
       relations: {
         customer: true,
-        members: { user: true },
+        members: { user: { role: true } },
         owner: true,
-        tasks: true,
+        tasks: { assignee: true },
       },
       where: { id: In(ids) },
     });
@@ -2288,6 +2300,16 @@ export class ProjectsService {
       leadMembershipRoles.has(member.role),
     );
     const leadUser = lead?.user ?? project.owner ?? null;
+    const visibleTasks = (project.tasks ?? []).filter(
+      (task) =>
+        Boolean(task.assigneeId) &&
+        this.externalAssigneeIds(project, actor).has(task.assigneeId!),
+    );
+    const health = this.projectHealthService.calculate({
+      issues: [],
+      risks: [],
+      tasks: visibleTasks,
+    });
 
     return {
       createdAt: project.createdAt,
@@ -2298,15 +2320,18 @@ export class ProjectsService {
       description: project.description ?? null,
       health: {
         reasons: [],
-        status: project.health?.status,
+        status: health.status,
       },
       id: project.id,
-      members: (project.members ?? []).map((member) =>
-        this.toProjectMemberResponse(member, {
-          includeEmail:
-            leadMembershipRoles.has(member.role) || member.userId === actor?.userId,
-        }),
-      ),
+      members: (project.members ?? [])
+        .filter((member) => this.isRelevantToExternalContact(member))
+        .map((member) =>
+          this.toProjectMemberResponse(member, {
+            includeEmail:
+              leadMembershipRoles.has(member.role) ||
+              member.userId === actor?.userId,
+          }),
+        ),
       name: project.name,
       owner: leadUser
         ? {
@@ -2320,9 +2345,38 @@ export class ProjectsService {
       startDate: project.startDate ?? null,
       status: project.status,
       targetEndDate: project.targetEndDate ?? null,
-      tasks: (project.tasks ?? []).map((task) => this.presentExternalTask(task)),
+      tasks: visibleTasks.map((task) => this.presentExternalTask(task)),
       updatedAt: project.updatedAt,
     } as unknown as ProjectWithHealth;
+  }
+
+  private externalAssigneeIds(
+    project: { members?: Array<{ user?: { role?: { name?: string } }; userId: string }> },
+    actor?: ProjectVisibilityActor,
+  ): Set<string> {
+    const assigneeIds = new Set<string>();
+    if (actor?.userId) {
+      assigneeIds.add(actor.userId);
+    }
+    for (const member of project.members ?? []) {
+      const roleName = member.user?.role?.name;
+      if (roleName === UserRole.Customer || roleName === UserRole.Partner) {
+        assigneeIds.add(member.userId);
+      }
+    }
+    return assigneeIds;
+  }
+
+  private isRelevantToExternalContact(member: {
+    role: ProjectRole;
+    user?: { role?: { name?: string } };
+  }): boolean {
+    const roleName = member.user?.role?.name;
+    return (
+      leadMembershipRoles.has(member.role) ||
+      roleName === UserRole.Customer ||
+      roleName === UserRole.Partner
+    );
   }
 
   private presentExternalTask(task: Task) {

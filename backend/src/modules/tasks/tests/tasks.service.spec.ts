@@ -145,6 +145,10 @@ describe('TasksService', () => {
       canMutateProjectDomain: jest.fn().mockResolvedValue(true),
       hasPermission: jest.fn().mockResolvedValue(true),
       isExternalActor: jest.fn().mockResolvedValue(false),
+      externalTeamAssigneeIds: jest.fn(
+        async (person?: { userId?: string }) =>
+          new Set(person?.userId ? [person.userId] : []),
+      ),
     };
     projectVisibilityService = {
       canViewProject: jest.fn().mockResolvedValue(true),
@@ -251,6 +255,48 @@ describe('TasksService', () => {
     ).toEqual([
       expect.objectContaining({ id: taskId, status: TaskStatus.Todo }),
     ]);
+  });
+
+  it('shows a customer tasks assigned to customer teammates and hides internal work', async () => {
+    const customer = { userId, roleId: 'customer-role' };
+    authorizationPolicyService.isExternalActor.mockResolvedValue(true);
+    authorizationPolicyService.externalTeamAssigneeIds.mockResolvedValue(
+      new Set([userId, 'teammate-id']),
+    );
+    const ownTask = {
+      assigneeId: userId,
+      id: taskId,
+      projectId,
+      status: TaskStatus.Todo,
+      taskKind: TaskKind.Standard,
+      title: 'Customer action',
+    };
+    const teammateTask = {
+      assigneeId: 'teammate-id',
+      id: 'teammate-task',
+      projectId,
+      status: TaskStatus.InProgress,
+      taskKind: TaskKind.Standard,
+      title: 'Teammate action',
+    };
+    const internalTask = {
+      assigneeId: 'staff-id',
+      id: 'internal-task',
+      projectId,
+      remarks: 'Staff only',
+      status: TaskStatus.Todo,
+      taskKind: TaskKind.Standard,
+      title: 'Internal delivery task',
+    };
+
+    const result = await service.projectTasksForActor(
+      [ownTask, teammateTask, internalTask] as Task[],
+      customer,
+    );
+
+    expect(result.map((task) => task.id)).toEqual([taskId, 'teammate-task']);
+    expect(JSON.stringify(result)).not.toContain('Internal delivery task');
+    expect(JSON.stringify(result)).not.toContain('Staff only');
   });
 
   it('creates a task from the existing DTO shape', async () => {

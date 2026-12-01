@@ -34,33 +34,14 @@ export function createDashboardCommandProvider(
       category: "Navigation",
       icon: "home",
       id: "dashboard.open",
-      keywords: ["home", "personal", "workspace"],
-      navigationTarget: "/dashboard",
-      subtitle: "Open your personal delivery dashboard",
-      title: "Go to Dashboard",
+      keywords: ["home", "personal", "workspace", "today"],
+      navigationTarget: "/today",
+      subtitle: "Update the work that is open today",
+      title: "Go to Today",
     },
     permissionKeys: context.permissionKeys,
     providerId: "dashboard",
-    requiredPermissions: ["dashboard.view"],
-  });
-}
-
-export function createExecutiveCommandProvider(
-  context: ApplicationCommandContext,
-) {
-  return navigationProvider({
-    command: {
-      category: "Navigation",
-      icon: "chart",
-      id: "executive.open",
-      keywords: ["intelligence", "leadership", "health"],
-      navigationTarget: "/executive",
-      subtitle: "Open cross-project executive insight",
-      title: "Go to Executive Dashboard",
-    },
-    permissionKeys: context.permissionKeys,
-    providerId: "executive",
-    requiredPermissions: ["executive.view"],
+    requiredPermissions: ["dashboard.view", "work.update", "task.update"],
   });
 }
 
@@ -72,14 +53,14 @@ export function createPortfolioCommandProvider(
       category: "Navigation",
       icon: "portfolio",
       id: "portfolio.open",
-      keywords: ["program", "oversight", "summary"],
-      navigationTarget: "/portfolio",
-      subtitle: "Open portfolio oversight and decisions",
-      title: "Go to Portfolio",
+      keywords: ["program", "oversight", "summary", "leadership", "health", "executive"],
+      navigationTarget: "/programs",
+      subtitle: "Projects grouped for leadership",
+      title: "Go to Programs",
     },
     permissionKeys: context.permissionKeys,
     providerId: "portfolio",
-    requiredPermissions: ["portfolio.view"],
+    requiredPermissions: ["program.view", "portfolio.view", "executive.view"],
   });
 }
 
@@ -110,14 +91,14 @@ export function createPlanningCommandProvider(
       category: "Planning",
       icon: "timeline",
       id: "planning.open",
-      keywords: ["schedule", "timeline", "wbs"],
+      keywords: ["schedule", "timeline", "wbs", "plan"],
       navigationTarget: context.projectId
-        ? `/projects/${context.projectId}/planning`
+        ? `/projects/${context.projectId}/plan`
         : "/projects",
       subtitle: context.projectId
-        ? "Open planning for the current project"
-        : "Choose a project to open its planning workspace",
-      title: "Go to Planning",
+        ? "Open the plan for the current project"
+        : "Choose a project to open its plan",
+      title: "Go to Plan",
     },
     permissionKeys: context.permissionKeys,
     providerId: "planning",
@@ -151,7 +132,6 @@ export function createNavigationCommandProviders(
 ) {
   return [
     createDashboardCommandProvider(context),
-    createExecutiveCommandProvider(context),
     createPortfolioCommandProvider(context),
     createProjectsCommandProvider(context),
     createPlanningCommandProvider(context),

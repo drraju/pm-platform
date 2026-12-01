@@ -3,7 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TodayList } from "@/components/today/today-list";
-import { getAuthMe, storeAuthMe } from "@/features/auth";
+import { getAuthMe, isExternalContact, storeAuthMe } from "@/features/auth";
 import {
   getProject,
   getProjects,
@@ -41,14 +41,17 @@ function TodayPageContent() {
   const [members, setMembers] = useState<ApiProjectMember[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
+  const [externalContact, setExternalContact] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const today = todayDate();
 
-  const load = useCallback(async (nextScope: string, userId: string | null) => {
+  const load = useCallback(async (nextScope: string, userId: string | null, contact = false) => {
     if (nextScope === "mine") {
       const mine = await getMyTasks();
-      const visible = mine.filter((task) => !userId || task.assigneeId === userId || isWorkContainer(task, mine));
+      const visible = contact
+        ? mine
+        : mine.filter((task) => !userId || task.assigneeId === userId || isWorkContainer(task, mine));
       const projectIds = [...new Set(visible.map((task) => task.projectId).filter(Boolean))];
       const links = (
         await Promise.all(
@@ -90,13 +93,15 @@ function TodayPageContent() {
         const active = projectData.filter((project) => project.status !== "archived");
         setProjects(active);
         const userId = authMe.user.id;
+        const contact = isExternalContact(authMe.roles);
         setCurrentUserId(userId);
+        setExternalContact(contact);
         setIsPlatformAdmin(authMe.roles.some((role) => role.name === "PLATFORM_ADMIN"));
         const initial = requestedProjectId && active.some((project) => project.id === requestedProjectId)
           ? requestedProjectId
           : "mine";
         setScope(initial);
-        await load(initial, userId);
+        await load(initial, userId, contact);
       })
       .catch((requestError: unknown) => {
         if (mounted) setError(requestError instanceof Error ? requestError.message : "Unable to load Today");
@@ -108,8 +113,11 @@ function TodayPageContent() {
 
   const leaves = useMemo(() => workLeaves(tasks), [tasks]);
   const rows = useMemo(
-    () => (scope === "mine" ? leaves.filter((task) => task.assigneeId === currentUserId) : leaves),
-    [currentUserId, leaves, scope],
+    () =>
+      scope === "mine" && !externalContact
+        ? leaves.filter((task) => task.assigneeId === currentUserId)
+        : leaves,
+    [currentUserId, externalContact, leaves, scope],
   );
   const containers = useMemo(
     () => tasks.filter((task) => isWorkContainer(task, tasks)),
@@ -124,13 +132,13 @@ function TodayPageContent() {
   );
 
   function canEdit(task: ApiTask) {
-    if (isWorkContainer(task, tasks)) return false;
+    if (externalContact || isWorkContainer(task, tasks)) return false;
     if (isPlatformAdmin || isLead) return true;
     return Boolean(currentUserId && task.assigneeId === currentUserId);
   }
 
   async function refresh() {
-    await load(scope, currentUserId);
+    await load(scope, currentUserId, externalContact);
   }
 
   return (
@@ -158,7 +166,7 @@ function TodayPageContent() {
         try {
           await createTask({ ...input, assigneeId: currentUserId ?? undefined, status: "todo" });
           if (scope === "mine") setScope(input.projectId);
-          await load(input.projectId, currentUserId);
+          await load(input.projectId, currentUserId, externalContact);
           if (scope === "mine") setScope(input.projectId);
         } catch (requestError) {
           setError(requestError instanceof Error ? requestError.message : "Unable to add work");
@@ -172,7 +180,7 @@ function TodayPageContent() {
         setError(null);
         try {
           await createTask({ parentTaskId, projectId: scope, status: "todo", title });
-          await load(scope, currentUserId);
+          await load(scope, currentUserId, externalContact);
         } catch (requestError) {
           setError(requestError instanceof Error ? requestError.message : "Unable to add the subtask");
         } finally {
@@ -187,7 +195,7 @@ function TodayPageContent() {
       onScopeChange={(nextScope) => {
         setScope(nextScope);
         setError(null);
-        void load(nextScope, currentUserId).catch((requestError: unknown) => {
+        void load(nextScope, currentUserId, externalContact).catch((requestError: unknown) => {
           setError(requestError instanceof Error ? requestError.message : "Unable to load Today");
         });
       }}

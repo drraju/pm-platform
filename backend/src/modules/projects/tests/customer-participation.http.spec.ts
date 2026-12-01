@@ -33,8 +33,10 @@ import { ProjectVisibilityService } from '../project-visibility.service';
 const projectId = '11111111-1111-4111-8111-111111111111';
 const managerId = '22222222-2222-4222-8222-222222222222';
 const customerId = '33333333-3333-4333-8333-333333333333';
+const teammateId = '66666666-6666-4666-8666-666666666666';
 const taskId = '44444444-4444-4444-8444-444444444444';
 const otherTaskId = '55555555-5555-4555-8555-555555555555';
+const teammateTaskId = '77777777-7777-4777-8777-777777777777';
 const repo = <T extends object>(value: object = {}) => value as Repository<T>;
 
 // Real controllers, permission guard, policy, resolver and domain services.
@@ -54,6 +56,12 @@ describe('CUSTOMER participation HTTP boundaries', () => {
         userId: managerId,
         role: ProjectRole.Manager,
       },
+      {
+        id: teammateId,
+        projectId,
+        userId: teammateId,
+        role: ProjectRole.Viewer,
+      },
     ];
     users = [
       {
@@ -69,6 +77,14 @@ describe('CUSTOMER participation HTTP boundaries', () => {
         firstName: 'Customer',
         lastName: 'One',
         email: 'customer@example.com',
+        status: 'active',
+        role: { name: UserRole.Customer },
+      },
+      {
+        id: teammateId,
+        firstName: 'Customer',
+        lastName: 'Two',
+        email: 'teammate@example.com',
         status: 'active',
         role: { name: UserRole.Customer },
       },
@@ -103,6 +119,15 @@ describe('CUSTOMER participation HTTP boundaries', () => {
         taskKind: 'standard',
         assigneeId: managerId,
       },
+      {
+        id: teammateTaskId,
+        projectId,
+        project,
+        title: 'Teammate action',
+        status: 'todo',
+        taskKind: 'standard',
+        assigneeId: teammateId,
+      },
     ];
     const matches = (row: any, where: any): boolean =>
       Array.isArray(where)
@@ -125,7 +150,12 @@ describe('CUSTOMER participation HTTP boundaries', () => {
           : null;
       },
       find: async ({ where }: any) =>
-        members.filter((row) => !row.deletedAt && matches(row, where)),
+        members
+          .filter((row) => !row.deletedAt && matches(row, where))
+          .map((row) => ({
+            ...row,
+            user: users.find((user) => user.id === row.userId),
+          })),
       create: (input: any) => input,
       save: async (input: any) => {
         const member = { ...input, id: input.id ?? customerId };
@@ -177,8 +207,7 @@ describe('CUSTOMER participation HTTP boundaries', () => {
       }),
     });
     const taskQuery: any = {
-      getMany: async () =>
-        tasks.filter((task) => task.assigneeId === customerId),
+      getMany: async () => tasks,
     };
     for (const method of [
       'innerJoinAndSelect',
@@ -242,6 +271,7 @@ describe('CUSTOMER participation HTTP boundaries', () => {
       tasksRepo,
       repo(),
       usersRepo,
+      repo(),
       rolesRepo,
       new ProjectHealthService(),
       policy,
@@ -356,14 +386,28 @@ describe('CUSTOMER participation HTTP boundaries', () => {
       ),
     ).expect(200);
     expect(override.body).toEqual([]);
+    const teammate = await asCustomer(
+      request(app.getHttpServer()).get(`/tasks/${teammateTaskId}`),
+    ).expect(200);
+    expect(teammate.body).toMatchObject({
+      id: teammateTaskId,
+      assigneeId: teammateId,
+    });
+    expect(teammate.body).not.toHaveProperty('remarks');
     const list = await asCustomer(
       request(app.getHttpServer()).get(`/projects/${projectId}/tasks`),
     ).expect(200);
-    expect(list.body.map((task: any) => task.id)).toEqual([taskId]);
+    expect(list.body.map((task: { id: string }) => task.id).sort()).toEqual([
+      taskId,
+      teammateTaskId,
+    ]);
     const my = await asCustomer(
       request(app.getHttpServer()).get('/tasks/my'),
     ).expect(200);
-    expect(my.body.map((task: any) => task.id)).toEqual([taskId]);
+    expect(my.body.map((task: { id: string }) => task.id).sort()).toEqual([
+      taskId,
+      teammateTaskId,
+    ]);
     expect(
       (
         await asCustomer(
@@ -375,7 +419,7 @@ describe('CUSTOMER participation HTTP boundaries', () => {
       new Date();
     await asCustomer(
       request(app.getHttpServer()).get(`/projects/${projectId}`),
-    ).expect(403);
+    ).expect(404);
     await asCustomer(
       request(app.getHttpServer()).get(`/tasks/${taskId}`),
     ).expect(403);

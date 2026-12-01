@@ -120,7 +120,15 @@ export class MilestoneQueryService {
       where: {
         ...(query.taskIds ? { id: In(query.taskIds) } : {}),
         ...(projectIds ? { projectId: In(projectIds) } : {}),
-        ...(isExternal ? { assigneeId: actor!.userId } : {}),
+        ...(isExternal
+          ? {
+              assigneeId: In([
+                ...(await this.authorizationPolicyService.externalTeamAssigneeIds(
+                  actor!,
+                )),
+              ]),
+            }
+          : {}),
         taskKind: TaskKind.Milestone,
       },
     });

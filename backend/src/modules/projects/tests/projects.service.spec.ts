@@ -204,6 +204,10 @@ describe('ProjectsService', () => {
       canMutateProjectDomain: jest.fn().mockResolvedValue(true),
       hasPermission: jest.fn().mockResolvedValue(true),
       isExternalActor: jest.fn().mockResolvedValue(false),
+      externalTeamAssigneeIds: jest.fn(
+        async (person?: { userId?: string }) =>
+          new Set(person?.userId ? [person.userId] : []),
+      ),
     };
     projectVisibilityService = {
       canViewProject: jest.fn().mockResolvedValue(true),
@@ -692,14 +696,39 @@ describe('ProjectsService', () => {
         issues: [{ id: 'issue-1', title: 'Internal issue' }],
         members: [
           {
-            id: 'member-1',
-            role: ProjectRole.Viewer,
+            id: 'lead-member',
+            role: ProjectRole.Manager,
             userId,
+            user: {
+              email: 'lead@example.com',
+              firstName: 'Lead',
+              id: userId,
+              lastName: 'One',
+              role: { name: UserRole.ProjectManager },
+            },
+          },
+          {
+            id: 'staff-member',
+            role: ProjectRole.Contributor,
+            userId: 'staff-1',
             user: {
               email: 'staff@example.com',
               firstName: 'Staff',
-              id: userId,
+              id: 'staff-1',
               lastName: 'Member',
+              role: { name: UserRole.TeamMember },
+            },
+          },
+          {
+            id: 'teammate-member',
+            role: ProjectRole.Viewer,
+            userId: 'teammate-1',
+            user: {
+              email: 'teammate@example.com',
+              firstName: 'Teammate',
+              id: 'teammate-1',
+              lastName: 'Two',
+              role: { name: UserRole.Customer },
             },
           },
         ],
@@ -710,10 +739,24 @@ describe('ProjectsService', () => {
         targetEndDate: '2026-12-31',
         tasks: [
           {
+            assigneeId: externalUserId,
             id: taskId,
             projectId,
             remarks: 'Internal remarks',
             title: 'Customer action',
+          },
+          {
+            assigneeId: 'teammate-1',
+            id: 'teammate-task',
+            projectId,
+            title: 'Teammate action',
+          },
+          {
+            assigneeId: 'staff-1',
+            id: 'internal-task',
+            projectId,
+            remarks: 'Staff only',
+            title: 'Internal delivery task',
           },
         ],
         updatedAt: new Date('2026-02-01T00:00:00Z'),
@@ -728,15 +771,26 @@ describe('ProjectsService', () => {
       expect(result.customer).toEqual({ id: 'customer-1', name: 'Northwind' });
       expect(result.tasks).toEqual([
         expect.objectContaining({ id: taskId, title: 'Customer action' }),
+        expect.objectContaining({ id: 'teammate-task', title: 'Teammate action' }),
       ]);
       expect(result.tasks?.[0]).not.toHaveProperty('remarks');
-      expect(result.members?.[0]?.user).not.toHaveProperty('email');
+      expect(result.members?.map((member) => member.user?.firstName)).toEqual([
+        'Lead',
+        'Teammate',
+      ]);
+      expect(result.members?.[0]?.user).toMatchObject({
+        email: 'lead@example.com',
+      });
+      expect(result.members?.[1]?.user).not.toHaveProperty('email');
       expect(JSON.stringify(result)).not.toContain('secret commercial');
       expect(JSON.stringify(result)).not.toContain('secret success');
       expect(JSON.stringify(result)).not.toContain('Internal risk');
       expect(JSON.stringify(result)).not.toContain('Internal issue');
       expect(JSON.stringify(result)).not.toContain('Internal assumption');
       expect(JSON.stringify(result)).not.toContain('staff@example.com');
+      expect(JSON.stringify(result)).not.toContain('Internal delivery task');
+      expect(JSON.stringify(result)).not.toContain('Staff only');
+      expect(JSON.stringify(result)).not.toContain('teammate@example.com');
       expect(result).not.toHaveProperty('risks');
       expect(result).not.toHaveProperty('issues');
       expect(result).not.toHaveProperty('assumptions');
@@ -1430,12 +1484,11 @@ describe('ProjectsService', () => {
     expect(result.map((member) => member.user?.firstName)).toEqual([
       'Casey',
       'Lead',
-      'Staff',
     ]);
     expect(result[0]?.user).toMatchObject({ email: 'contact@example.com' });
     expect(result[1]?.user).toMatchObject({ email: 'lead@example.com' });
-    expect(result[2]?.user).not.toHaveProperty('email');
-    expect(JSON.stringify(result[2])).not.toContain('staff@example.com');
+    expect(JSON.stringify(result)).not.toContain('staff@example.com');
+    expect(JSON.stringify(result)).not.toContain('Staff');
   });
 
   it('updates a project member role', async () => {
