@@ -24,7 +24,7 @@ import {
   saveProjectSlack,
   type SlackSetting,
 } from "@/features/integrations/slack";
-import { getProject, type ApiProjectDetails } from "@/features/projects";
+import { getProject, updateProject, type ApiProjectDetails } from "@/features/projects";
 
 export default function ProjectWorkspacePage() {
   const params = useParams<{ id: string }>();
@@ -110,6 +110,20 @@ export default function ProjectWorkspacePage() {
       {error ? <ErrorState message={error} /> : null}
       {project ? (
         <ProjectRecord
+          canEdit={canAccept}
+          isSaving={isSaving}
+          onSave={async (input) => {
+            setIsSaving(true);
+            setError(null);
+            try {
+              await updateProject(projectId, input);
+              setProject(await getProject(projectId));
+            } catch (requestError) {
+              setError(requestError instanceof Error ? requestError.message : "Unable to save the project");
+            } finally {
+              setIsSaving(false);
+            }
+          }}
           commitments={
             externalContact ? undefined : (
             <ProjectCommitments

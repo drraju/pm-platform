@@ -1638,10 +1638,10 @@ export function getProjectDependencies(projectId: string) {
 
 export function createProject(input: {
   name: string;
-  description?: string;
+  description?: string | null;
   status?: string;
   startDate?: string;
-  targetEndDate?: string;
+  targetEndDate?: string | null;
   ownerId?: string;
   businessOwnerId?: string;
   executiveSponsorId?: string;
@@ -1659,10 +1659,10 @@ export function updateProject(
   projectId: string,
   input: {
     name?: string;
-    description?: string;
+    description?: string | null;
     status?: string;
     startDate?: string;
-    targetEndDate?: string;
+    targetEndDate?: string | null;
     ownerId?: string;
     businessOwnerId?: string;
     executiveSponsorId?: string;

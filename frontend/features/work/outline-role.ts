@@ -9,6 +9,30 @@ export type OutlineTask = {
   taskKind?: string | null;
 };
 
+type MilestoneTask = OutlineTask & {
+  dueDate?: string | null;
+  plannedEndDate?: string | null;
+  status?: string | null;
+  title?: string | null;
+};
+
+export function nextMilestone<T extends MilestoneTask>(tasks: readonly T[]): T | null {
+  const open = tasks.filter(
+    (task) => outlineRoleOf(task) === "gate" && task.status !== "done",
+  );
+  if (open.length === 0) return null;
+  return [...open].sort((left, right) => {
+    const leftDate = milestoneDate(left) ?? "9999-12-31";
+    const rightDate = milestoneDate(right) ?? "9999-12-31";
+    return leftDate.localeCompare(rightDate) || (left.title ?? "").localeCompare(right.title ?? "");
+  })[0];
+}
+
+export function milestoneDate(task: MilestoneTask) {
+  const value = task.dueDate || task.plannedEndDate || "";
+  return value ? value.slice(0, 10) : null;
+}
+
 export function outlineRoleOf(task: OutlineTask): OutlineRole {
   if (task.outlineRole === "phase" || task.outlineRole === "milestone" || task.outlineRole === "summary" || task.outlineRole === "work" || task.outlineRole === "gate") {
     return task.outlineRole;

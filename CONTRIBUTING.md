@@ -74,7 +74,7 @@ docker compose up --build
 
 Default local ports:
 
-- Frontend: `http://localhost:3000`
+- Frontend: `http://localhost:3002`
 - Backend container mapping: `localhost:3001`
 - PostgreSQL: `localhost:5432`
 - MinIO: `localhost:9000`

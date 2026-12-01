@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ApiProjectDetails } from "@/features/projects";
+import { milestoneDate, nextMilestone } from "@/features/work/outline-role";
 import { countWork, todayDate } from "@/features/work/work-count";
 
 const statusLabels: Record<string, string> = {
@@ -12,12 +13,24 @@ const statusLabels: Record<string, string> = {
   planned: "Planned",
 };
 
+const editableStatuses = ["planned", "active", "paused", "done"] as const;
+
 export function ProjectRecord({
+  canEdit = false,
   commitments,
+  isSaving = false,
+  onSave,
   project,
   slack,
 }: {
+  canEdit?: boolean;
   commitments?: React.ReactNode;
+  isSaving?: boolean;
+  onSave?: (input: {
+    description: string;
+    status: string;
+    targetEndDate: string | null;
+  }) => Promise<void>;
   project: ApiProjectDetails;
   slack?: React.ReactNode;
 }) {
@@ -25,22 +38,113 @@ export function ProjectRecord({
   const leadUser = lead?.user ?? project.owner;
   const leadName = [leadUser?.firstName, leadUser?.lastName].filter(Boolean).join(" ").trim() || leadUser?.email || "Unassigned";
   const work = countWork(project.tasks ?? [], todayDate());
+  const milestone = nextMilestone(project.tasks ?? []);
+  const milestoneWhen = milestone ? milestoneDate(milestone) : null;
+  const [summary, setSummary] = useState(project.description ?? "");
+  const [status, setStatus] = useState(project.status);
+  const [finish, setFinish] = useState(project.targetEndDate?.slice(0, 10) ?? "");
+
+  useEffect(() => {
+    setSummary(project.description ?? "");
+    setStatus(project.status);
+    setFinish(project.targetEndDate?.slice(0, 10) ?? "");
+  }, [project.description, project.id, project.status, project.targetEndDate]);
+
+  const statusChoices = editableStatuses.includes(status as (typeof editableStatuses)[number])
+    ? editableStatuses
+    : [status, ...editableStatuses];
 
   return (
     <section className="max-w-3xl space-y-5 rounded-md border border-slate-200 bg-white p-5 shadow-soft">
       <dl className="grid gap-4 sm:grid-cols-2">
         <Detail label="Customer" value={project.customer?.name ?? "No customer"} />
         <Detail label="Lead" value={leadName} />
-        <Detail label="Status" value={statusLabels[project.status] ?? project.status} />
-        <Detail label="Target finish" value={project.targetEndDate?.slice(0, 10) || "—"} />
+        <div>
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Status</dt>
+          {canEdit ? (
+            <dd className="mt-1">
+              <select
+                aria-label="Status"
+                className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900"
+                onChange={(event) => setStatus(event.target.value)}
+                value={status}
+              >
+                {statusChoices.map((choice) => (
+                  <option key={choice} value={choice}>
+                    {statusLabels[choice] ?? choice}
+                  </option>
+                ))}
+              </select>
+            </dd>
+          ) : (
+            <dd className="mt-1 text-sm text-slate-900">{statusLabels[project.status] ?? project.status}</dd>
+          )}
+        </div>
+        <div>
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Target finish</dt>
+          {canEdit ? (
+            <dd className="mt-1">
+              <input
+                aria-label="Target finish"
+                className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm text-slate-900"
+                onChange={(event) => setFinish(event.target.value)}
+                type="date"
+                value={finish}
+              />
+            </dd>
+          ) : (
+            <dd className="mt-1 text-sm text-slate-900">{project.targetEndDate?.slice(0, 10) || "—"}</dd>
+          )}
+        </div>
         <Detail label="Health" value={work.line} />
+        <div>
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Next milestone</dt>
+          <dd className="mt-1 text-sm text-slate-900">
+            {milestone ? (
+              <Link className="font-medium text-brand hover:text-teal-800" href={`/projects/${project.id}/plan`}>
+                {milestone.title}
+                {milestoneWhen ? ` · ${milestoneWhen}` : ""}
+              </Link>
+            ) : (
+              "None scheduled"
+            )}
+          </dd>
+        </div>
       </dl>
       {commitments}
       <div>
         <h2 className="text-xs font-medium uppercase tracking-wide text-slate-500">Summary</h2>
-        <p className="mt-2 whitespace-pre-wrap text-sm text-slate-800">
-          {project.description?.trim() ? project.description : "No summary yet."}
-        </p>
+        {canEdit ? (
+          <form
+            className="mt-2 space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void onSave?.({
+                description: summary.trim(),
+                status,
+                targetEndDate: finish || null,
+              });
+            }}
+          >
+            <textarea
+              aria-label="Summary"
+              className="min-h-24 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              onChange={(event) => setSummary(event.target.value)}
+              value={summary}
+            />
+            <button
+              className="rounded-md bg-slate-950 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60"
+              disabled={isSaving}
+              type="submit"
+            >
+              {isSaving ? "Saving..." : "Save project"}
+            </button>
+          </form>
+        ) : (
+          <p className="mt-2 whitespace-pre-wrap text-sm text-slate-800">
+            {project.description?.trim() ? project.description : "No summary yet."}
+          </p>
+        )}
       </div>
       <div>
         <div className="flex items-center justify-between gap-3">

@@ -13,7 +13,7 @@ export default function DashboardPage() {
       .then((authMe) => {
         if (!mounted) return;
         storeAuthMe(authMe);
-        const landing = getDefaultDashboardPath(authMe);
+        const landing: string = getDefaultDashboardPath(authMe);
         router.replace(landing === "/dashboard" ? "/today" : landing);
       })
       .catch(() => {

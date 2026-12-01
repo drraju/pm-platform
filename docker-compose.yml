@@ -35,7 +35,7 @@ services:
   backend:
     build: ./backend
     environment:
-      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3002}
       # Local compose only. Production must not copy this opt-in.
       PM_ALLOW_INSECURE_BOOTSTRAP: ${PM_ALLOW_INSECURE_BOOTSTRAP:-true}
       POSTGRES_HOST: postgres
@@ -81,12 +81,16 @@ services:
       NEXT_PUBLIC_API_TIMEOUT_MS: ${NEXT_PUBLIC_API_TIMEOUT_MS:-}
       NEXT_PUBLIC_API_EXPORT_TIMEOUT_MS: ${NEXT_PUBLIC_API_EXPORT_TIMEOUT_MS:-}
     ports:
-      - "3000:3000"
+      - "3002:3000"
     depends_on:
       backend:
         condition: service_healthy
 
 volumes:
   postgres_data:
+    external: true
+    name: pm-platform_postgres_data
   redis_data:
+    external: true
+    name: pm-platform_redis_data
 
