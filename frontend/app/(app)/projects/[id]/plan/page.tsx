@@ -259,6 +259,8 @@ export default function ProjectPlanPage() {
         <WorkPanel
           canAssign={canEditDates}
           canComment={canComment && !isWorkContainer(openTask, tasks)}
+          canEditDates={canEditDates}
+          canEditStatus={canEditStatus(openTask)}
           canEditTitle={canEditDates || canEditStatus(openTask)}
           members={project?.members ?? []}
           isSaving={isSaving}

@@ -117,6 +117,8 @@ export default function ProjectBoardPage() {
         <WorkPanel
           canAssign={isLead}
           canComment={canComment && !isWorkContainer(openTask, tasks)}
+          canEditDates={canMove(openTask)}
+          canEditStatus={canMove(openTask)}
           canEditTitle={!readOnly && (isLead || openTask.assigneeId === currentUserId)}
           members={project?.members ?? []}
           isSaving={isSaving}

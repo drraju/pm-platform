@@ -29,7 +29,7 @@ describe("Work panel", () => {
     );
 
     expect(screen.getByText("Owner: Ada Lovelace")).toBeInTheDocument();
-    expect(screen.getByText(/Status stays Doing/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Status for Read API")).toHaveValue("in_progress");
     fireEvent.change(screen.getByLabelText("Comment"), { target: { value: "Asked the vendor" } });
     fireEvent.click(screen.getByRole("button", { name: "Add comment" }));
     expect(onComment).toHaveBeenCalledWith("task-1", "Asked the vendor");
@@ -69,6 +69,53 @@ describe("Work panel", () => {
     expect(onUpdate).toHaveBeenCalledWith(task, { assigneeId: "user-2" });
     fireEvent.change(screen.getByLabelText("Priority for Read API"), { target: { value: "high" } });
     expect(onUpdate).toHaveBeenCalledWith(task, { priority: "high" });
+    fireEvent.change(screen.getByLabelText("Status for Read API"), { target: { value: "done" } });
+    expect(onUpdate).toHaveBeenCalledWith(task, { status: "done" });
+  });
+
+  it("blocks when a next step is already filled in", () => {
+    const onUpdate = vi.fn();
+    render(
+      <WorkPanel
+        canComment={false}
+        canEditTitle
+        isSaving={false}
+        onClose={vi.fn()}
+        onComment={vi.fn()}
+        onLoadComments={vi.fn()}
+        onUpdate={onUpdate}
+        task={{ ...task, nextStep: "Ask the vendor" }}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Status for Read API"), { target: { value: "blocked" } });
+    expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ id: "task-1" }), {
+      nextStep: "Ask the vendor",
+      status: "blocked",
+    });
+  });
+
+  it("asks for a next step before a task can be blocked", () => {
+    const onUpdate = vi.fn();
+    render(
+      <WorkPanel
+        canComment={false}
+        canEditTitle
+        isSaving={false}
+        onClose={vi.fn()}
+        onComment={vi.fn()}
+        onLoadComments={vi.fn()}
+        onUpdate={onUpdate}
+        task={task}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Status for Read API"), { target: { value: "blocked" } });
+    expect(onUpdate).not.toHaveBeenCalled();
+    expect(screen.getByText("Add the next step before this can be blocked.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Next step for Read API"), { target: { value: "Wait for the vendor" } });
+    fireEvent.blur(screen.getByLabelText("Next step for Read API"));
+    expect(onUpdate).toHaveBeenCalledWith(task, { nextStep: "Wait for the vendor", status: "blocked" });
   });
 
   it("does not offer comments on a container", () => {
@@ -87,6 +134,7 @@ describe("Work panel", () => {
 
     expect(screen.getByText("A container does not take comments.")).toBeInTheDocument();
     expect(screen.getByText("Priority: Medium")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Status for Integration")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add comment" })).not.toBeInTheDocument();
   });
 });

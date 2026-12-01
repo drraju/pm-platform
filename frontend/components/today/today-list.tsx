@@ -267,6 +267,8 @@ export function TodayList({
         <WorkPanel
           canAssign={canAssign}
           canComment={!isWorkContainer(openTask, tasks)}
+          canEditDates={canEdit(openTask)}
+          canEditStatus={canEdit(openTask)}
           canEditTitle={canEdit(openTask)}
           isSaving={isSaving}
           members={members}
