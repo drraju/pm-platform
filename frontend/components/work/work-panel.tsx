@@ -2,9 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import type { ApiTask, ApiTaskExecutionUpdate } from "@/features/projects";
+import { HoldingNotes, WaitingNotes } from "@/components/today/today-project-board";
 import { outlineRoleOf } from "@/features/work/outline-role";
 import { priorityLabel, priorityOptions, storedPriority } from "@/features/work/priority";
-import { storedWorkStatus, workStatusLabel, workStatusOptions } from "@/features/work/work-count";
+import { holdingLines, waitingLines, type WaitingDependency } from "@/features/work/waiting-on";
+import { storedWorkStatus, todayDate, workStatusLabel, workStatusOptions } from "@/features/work/work-count";
 
 type WorkMember = {
   role?: string;
@@ -27,8 +29,10 @@ type WorkPanelProps = {
   canEditDates?: boolean;
   canEditStatus?: boolean;
   canEditTitle: boolean;
+  dependencies?: WaitingDependency[];
   isSaving: boolean;
   members?: WorkMember[];
+  relatedTasks?: ApiTask[];
   onClose: () => void;
   onComment: (taskId: string, body: string) => Promise<void>;
   onLoadComments: (taskId: string) => Promise<ApiTaskExecutionUpdate[]>;
@@ -57,8 +61,10 @@ export function WorkPanel({
   canEditDates,
   canEditStatus,
   canEditTitle,
+  dependencies = [],
   isSaving,
   members = [],
+  relatedTasks = [],
   onClose,
   onComment,
   onLoadComments,
@@ -260,6 +266,8 @@ export function WorkPanel({
           <p className="text-sm text-slate-600">Next step: {currentNextStep(task)}</p>
         ) : null}
         {blockError ? <p className="text-sm text-amber-800">{blockError}</p> : null}
+        <WaitingNotes lines={waitingLines(task.id, dependencies, relatedTasks, todayDate())} />
+        <HoldingNotes lines={holdingLines(task.id, dependencies, relatedTasks)} />
         {canComment ? (
           <form
             className="space-y-2"

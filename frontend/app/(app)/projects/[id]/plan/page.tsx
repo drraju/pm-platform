@@ -24,6 +24,7 @@ import {
 } from "@/features/projects";
 import { addTaskComment, createTask, getTaskExecutionUpdates, updateTask } from "@/features/tasks";
 import { outlineRoleOf } from "@/features/work/outline-role";
+import { asWaitingDependencies } from "@/features/work/waiting-on";
 import { isWorkContainer, todayDate } from "@/features/work/work-count";
 import { describePlanDrop } from "@/features/work/plan-outline";
 
@@ -262,7 +263,9 @@ export default function ProjectPlanPage() {
           canEditDates={canEditDates}
           canEditStatus={canEditStatus(openTask)}
           canEditTitle={canEditDates || canEditStatus(openTask)}
+          dependencies={asWaitingDependencies(dependencies)}
           members={project?.members ?? []}
+          relatedTasks={tasks}
           isSaving={isSaving}
           onClose={() => setOpenTaskId(null)}
           onComment={async (taskId, body) => {

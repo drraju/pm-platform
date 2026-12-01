@@ -42,6 +42,31 @@ const stateLabel = {
   overdue: "Overdue",
 } as const;
 
+export function asWaitingDependencies(
+  dependencies: readonly {
+    id: string;
+    predecessorTask?: WaitingTask | null;
+    predecessorTaskId?: string | null;
+    successorTask?: WaitingTask | null;
+    successorTaskId?: string | null;
+  }[],
+): WaitingDependency[] {
+  return dependencies.flatMap((dependency) => {
+    const predecessorTaskId = dependency.predecessorTaskId || dependency.predecessorTask?.id || "";
+    const successorTaskId = dependency.successorTaskId || dependency.successorTask?.id || "";
+    if (!predecessorTaskId || !successorTaskId) return [];
+    return [
+      {
+        id: dependency.id,
+        predecessorTask: dependency.predecessorTask ?? null,
+        predecessorTaskId,
+        successorTask: dependency.successorTask ?? null,
+        successorTaskId,
+      },
+    ];
+  });
+}
+
 export function waitingLines(
   taskId: string,
   dependencies: readonly WaitingDependency[],

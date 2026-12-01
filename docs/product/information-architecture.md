@@ -62,7 +62,7 @@ Opened from Projects, or from a customer. Tabs, in order:
 
 Documents, forecast, and baseline are not tabs. Add another tab only with a milestone that names it.
 
-Clicking a work item on Today, the plan, or the board opens the same panel beside the list. It does not navigate away. Status, the due date, priority, and the next step are set in that panel. Blocked still requires a next step. A comment does not change status. A container does not take comments. A customer contact does not see comments.
+Clicking a work item on Today, the plan, or the board opens the same panel beside the list. It does not navigate away. Status, the due date, priority, and the next step are set in that panel. The panel also names each predecessor and each task this work is holding up. Blocked still requires a next step. A comment does not change status. A container does not take comments. A customer contact does not see comments.
 
 The Plan tab is two views, not a new tab. Outline columns are title, owner, start, finish, status, and Depends on. Owner filters the outline to one person, or to unassigned work, and keeps the folders those rows sit in. Priority filters the same way. The priority itself is set in the work panel. Finish is the Today due date. Depends on lists every predecessor of that task, and a lead adds a finish-to-start link on the row. Timeline draws a link when both tasks have a start or a finish, and says how many links are still waiting for a date. Cost and related files are not columns.
 

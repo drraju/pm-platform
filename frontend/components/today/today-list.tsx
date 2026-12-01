@@ -270,7 +270,9 @@ export function TodayList({
           canEditDates={canEdit(openTask)}
           canEditStatus={canEdit(openTask)}
           canEditTitle={canEdit(openTask)}
+          dependencies={dependencies}
           isSaving={isSaving}
+          relatedTasks={tasks}
           members={members}
           onClose={() => setOpenId(null)}
           onComment={onComment}

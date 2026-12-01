@@ -12,8 +12,9 @@ import { ProjectBoard } from "@/components/board/project-board";
 import { CompactProjectWorkspaceLayout, ProjectLayout } from "@/components/project";
 import { WorkPanel } from "@/components/work/work-panel";
 import { getAuthMe, hasPermission, isExternalContact, storeAuthMe } from "@/features/auth";
-import { getProject, type ApiProjectDetails, type ApiTask } from "@/features/projects";
+import { getProject, getProjectTaskDependencies, type ApiProjectDetails, type ApiTask, type ApiTaskDependency } from "@/features/projects";
 import { addTaskComment, getTaskExecutionUpdates, updateTask } from "@/features/tasks";
+import { asWaitingDependencies } from "@/features/work/waiting-on";
 import { isWorkContainer, todayDate } from "@/features/work/work-count";
 
 export default function ProjectBoardPage() {
@@ -21,6 +22,7 @@ export default function ProjectBoardPage() {
   const projectId = params.id;
   const [project, setProject] = useState<ApiProjectDetails | null>(null);
   const [tasks, setTasks] = useState<ApiTask[]>([]);
+  const [dependencies, setDependencies] = useState<ApiTaskDependency[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isLead, setIsLead] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
@@ -31,7 +33,11 @@ export default function ProjectBoardPage() {
   const [isSaving, setIsSaving] = useState(false);
 
   const load = useCallback(async () => {
-    const [details, authMe] = await Promise.all([getProject(projectId), getAuthMe()]);
+    const [details, authMe, links] = await Promise.all([
+      getProject(projectId),
+      getAuthMe(),
+      getProjectTaskDependencies(projectId).catch(() => [] as ApiTaskDependency[]),
+    ]);
     storeAuthMe(authMe);
     const userId = authMe.user.id;
     const platformAdmin = authMe.roles.some((role) => role.name === "PLATFORM_ADMIN");
@@ -42,6 +48,7 @@ export default function ProjectBoardPage() {
       );
     setProject(details);
     setTasks(details.tasks ?? []);
+    setDependencies(links);
     setCurrentUserId(userId);
     const contact = isExternalContact(authMe.roles);
     const keys = authMe.permissions.map((permission) => permission.key);
@@ -120,7 +127,9 @@ export default function ProjectBoardPage() {
           canEditDates={canMove(openTask)}
           canEditStatus={canMove(openTask)}
           canEditTitle={!readOnly && (isLead || openTask.assigneeId === currentUserId)}
+          dependencies={asWaitingDependencies(dependencies)}
           members={project?.members ?? []}
+          relatedTasks={tasks}
           isSaving={isSaving}
           onClose={() => setOpenTaskId(null)}
           onComment={async (taskId, body) => {

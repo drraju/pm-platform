@@ -118,6 +118,36 @@ describe("Work panel", () => {
     expect(onUpdate).toHaveBeenCalledWith(task, { nextStep: "Wait for the vendor", status: "blocked" });
   });
 
+  it("names the predecessor and the task this work is holding up", () => {
+    const predecessor = {
+      assignee: { firstName: "Grace", lastName: "Hopper" },
+      id: "pred",
+      status: "blocked",
+      title: "Credentials",
+    } as ApiTask;
+    const successor = { id: "next", status: "todo", title: "Go live" } as ApiTask;
+    render(
+      <WorkPanel
+        canComment={false}
+        canEditTitle
+        dependencies={[
+          { id: "wait", predecessorTaskId: "pred", successorTaskId: "task-1" },
+          { id: "hold", predecessorTaskId: "task-1", successorTaskId: "next" },
+        ]}
+        isSaving={false}
+        onClose={vi.fn()}
+        onComment={vi.fn()}
+        onLoadComments={vi.fn()}
+        onUpdate={vi.fn()}
+        relatedTasks={[task, predecessor, successor]}
+        task={task}
+      />,
+    );
+
+    expect(screen.getByText("Waiting on Credentials · Blocked · Grace Hopper")).toBeInTheDocument();
+    expect(screen.getByText("Holding up Go live · Unassigned")).toBeInTheDocument();
+  });
+
   it("does not offer comments on a container", () => {
     render(
       <WorkPanel
