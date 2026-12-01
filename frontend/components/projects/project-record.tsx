@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ApiProjectDetails } from "@/features/projects";
+import { attentionItems, attentionLabel } from "@/features/work/attention";
 import { milestoneDate, nextMilestone } from "@/features/work/outline-role";
 import { countWork, todayDate } from "@/features/work/work-count";
 
@@ -37,7 +38,9 @@ export function ProjectRecord({
   const lead = project.members?.find((member) => member.role === "owner" || member.role === "manager");
   const leadUser = lead?.user ?? project.owner;
   const leadName = [leadUser?.firstName, leadUser?.lastName].filter(Boolean).join(" ").trim() || leadUser?.email || "Unassigned";
-  const work = countWork(project.tasks ?? [], todayDate());
+  const today = todayDate();
+  const work = countWork(project.tasks ?? [], today);
+  const attention = attentionItems(project.tasks ?? [], today);
   const milestone = nextMilestone(project.tasks ?? []);
   const milestoneWhen = milestone ? milestoneDate(milestone) : null;
   const [summary, setSummary] = useState(project.description ?? "");
@@ -111,6 +114,43 @@ export function ProjectRecord({
           </dd>
         </div>
       </dl>
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xs font-medium uppercase tracking-wide text-slate-500">Needs attention</h2>
+          <Link className="text-sm font-medium text-brand hover:text-teal-800" href={`/today?projectId=${project.id}`}>
+            Open in Today
+          </Link>
+        </div>
+        {attention.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-600">Nothing needs attention.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-slate-100">
+            {attention.map(({ kind, task }) => {
+              const owner = [task.assignee?.firstName, task.assignee?.lastName].filter(Boolean).join(" ").trim();
+              const due = task.dueDate?.slice(0, 10);
+              const nextStep = task.nextStep || task.latestExecutionUpdate?.nextStep || "";
+              return (
+                <li className="py-2" key={task.id}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <Link
+                      className="font-medium text-slate-950 hover:text-teal-800"
+                      href={`/today?projectId=${project.id}&work=${task.id}`}
+                    >
+                      {task.title}
+                    </Link>
+                    <span className={`shrink-0 text-xs font-semibold ${kind === "overdue" || kind === "blocked" ? "text-amber-800" : "text-slate-500"}`}>
+                      {attentionLabel(kind)}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    {[owner || "Unassigned", due, nextStep].filter(Boolean).join(" · ")}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
       {commitments}
       <div>
         <h2 className="text-xs font-medium uppercase tracking-wide text-slate-500">Summary</h2>
