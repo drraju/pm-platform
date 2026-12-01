@@ -67,6 +67,8 @@ describe("Work panel", () => {
     expect(screen.queryByRole("option", { name: "View Only" })).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Owner"), { target: { value: "user-2" } });
     expect(onUpdate).toHaveBeenCalledWith(task, { assigneeId: "user-2" });
+    fireEvent.change(screen.getByLabelText("Priority for Read API"), { target: { value: "high" } });
+    expect(onUpdate).toHaveBeenCalledWith(task, { priority: "high" });
   });
 
   it("does not offer comments on a container", () => {
@@ -84,6 +86,7 @@ describe("Work panel", () => {
     );
 
     expect(screen.getByText("A container does not take comments.")).toBeInTheDocument();
+    expect(screen.getByText("Priority: Medium")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add comment" })).not.toBeInTheDocument();
   });
 });

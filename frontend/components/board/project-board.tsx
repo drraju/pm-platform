@@ -3,7 +3,10 @@
 import React, { useState } from "react";
 import type { ApiTask } from "@/features/projects";
 import { OwnerSelect } from "@/components/work/owner-select";
+import { PriorityMark } from "@/components/work/priority-mark";
+import { PrioritySelect } from "@/components/work/priority-select";
 import { tasksForOwner } from "@/features/work/owner-filter";
+import { tasksForPriority } from "@/features/work/priority";
 import {
   countWork,
   isOverdueWork,
@@ -36,8 +39,9 @@ export function ProjectBoard({
 }) {
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [ownerId, setOwnerId] = useState("all");
+  const [priorityId, setPriorityId] = useState("all");
   const [pending, setPending] = useState<{ status: ApiTask["status"]; taskId: string } | null>(null);
-  const visibleTasks = tasksForOwner(tasks, ownerId);
+  const visibleTasks = tasksForPriority(tasksForOwner(tasks, ownerId), priorityId);
   const cards = visibleTasks.filter((task) => !isWorkContainer(task, tasks));
   const containers = tasks.length - cards.length;
   const work = countWork(visibleTasks, today);
@@ -55,7 +59,10 @@ export function ProjectBoard({
 
   return (
     <section className="space-y-3">
-      <OwnerSelect onChange={setOwnerId} tasks={tasks} value={ownerId} />
+      <div className="flex flex-wrap items-center gap-2">
+        <OwnerSelect onChange={setOwnerId} tasks={tasks} value={ownerId} />
+        <PrioritySelect onChange={setPriorityId} value={priorityId} />
+      </div>
       <div className="grid grid-cols-4 gap-3">
         {columns.map((column) => {
           const columnCards = cards.filter((task) => storedWorkStatus(task.status) === column.value);
@@ -161,6 +168,7 @@ function BoardCard({
       ) : (
         <h3 className="text-sm font-medium text-slate-900">{task.title}</h3>
       )}
+      <PriorityMark priority={task.priority} />
       <p className="mt-1 truncate text-xs text-slate-600">{owner}</p>
       <p className={`mt-1 text-xs ${overdue ? "font-medium text-red-700" : "text-slate-500"}`}>
         {formatPlanDate(task.dueDate) || "No finish"}

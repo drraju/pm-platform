@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import type { ApiTask, ApiTaskExecutionUpdate } from "@/features/projects";
+import { priorityLabel, priorityOptions, storedPriority } from "@/features/work/priority";
 import { workStatusLabel } from "@/features/work/work-count";
 
 type WorkMember = {
@@ -19,7 +20,7 @@ type WorkPanelProps = {
   onClose: () => void;
   onComment: (taskId: string, body: string) => Promise<void>;
   onLoadComments: (taskId: string) => Promise<ApiTaskExecutionUpdate[]>;
-  onUpdate: (task: ApiTask, patch: { assigneeId?: string | null; title?: string }) => Promise<void>;
+  onUpdate: (task: ApiTask, patch: { assigneeId?: string | null; priority?: string; title?: string }) => Promise<void>;
   task: ApiTask;
 };
 
@@ -117,6 +118,26 @@ export function WorkPanel({
           </label>
         ) : (
           <p className="text-sm text-slate-600">Owner: {personName(task.assignee)}</p>
+        )}
+        {canEditTitle ? (
+          <label className="block text-sm font-medium text-slate-700">
+            Priority
+            <select
+              aria-label={`Priority for ${task.title}`}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              disabled={isSaving}
+              onChange={(event) => void onUpdate(task, { priority: event.target.value })}
+              value={storedPriority(task.priority)}
+            >
+              {priorityOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <p className="text-sm text-slate-600">Priority: {priorityLabel(task.priority)}</p>
         )}
         <p className="text-sm text-slate-600">
           Status stays {workStatusLabel(task.status)} until you change it on the row.

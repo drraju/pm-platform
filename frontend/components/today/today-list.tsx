@@ -3,7 +3,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { HoldingNotes, StatusFilterBar, statusTone, TodayProjectBoard, WaitingNotes, type TodayViewCommand } from "@/components/today/today-project-board";
 import { OwnerSelect } from "@/components/work/owner-select";
+import { PriorityMark } from "@/components/work/priority-mark";
+import { PrioritySelect } from "@/components/work/priority-select";
 import { tasksForOwner } from "@/features/work/owner-filter";
+import { matchesPriority, tasksForPriority } from "@/features/work/priority";
 import { countTodayFilters, matchesTodayFilter, phaseChoices, tasksInPhase, type TodayFilter } from "@/features/work/today-outline";
 import { WorkPanel } from "@/components/work/work-panel";
 import type { ApiProject, ApiTask, ApiTaskExecutionUpdate } from "@/features/projects";
@@ -39,7 +42,7 @@ type TodayListProps = {
   onLoadComments: (taskId: string) => Promise<ApiTaskExecutionUpdate[]>;
   openTaskId?: string | null;
   onScopeChange: (scope: string) => void;
-  onUpdate: (task: ApiTask, patch: { dueDate?: string | null; nextStep?: string | null; status?: ApiTask["status"]; title?: string; assigneeId?: string | null }) => Promise<void>;
+  onUpdate: (task: ApiTask, patch: { assigneeId?: string | null; dueDate?: string | null; nextStep?: string | null; priority?: string; status?: ApiTask["status"]; title?: string }) => Promise<void>;
   projects: ApiProject[];
   rows: ApiTask[];
   scope: string;
@@ -72,6 +75,7 @@ export function TodayList({
   const [mineFilter, setMineFilter] = useState<TodayFilter>("open");
   const [ownerId, setOwnerId] = useState("all");
   const [phaseId, setPhaseId] = useState("all");
+  const [priorityId, setPriorityId] = useState("all");
   const [viewCommand, setViewCommand] = useState<TodayViewCommand | null>(null);
   const [openId, setOpenId] = useState<string | null>(openTaskId ?? null);
   useEffect(() => {
@@ -82,11 +86,15 @@ export function TodayList({
   const phases = useMemo(() => phaseChoices(tasks), [tasks]);
   const activePhaseId = phaseId !== "all" && phases.some((phase) => phase.id === phaseId) ? phaseId : "all";
   const headline = useMemo(() => {
-    if (scope === "mine") return count.line;
-    return countWork(tasksForOwner(tasksInPhase(tasks, activePhaseId), ownerId), today).line;
-  }, [activePhaseId, count.line, ownerId, scope, tasks, today]);
-  const mineCounts = countTodayFilters(rows, today);
-  const mineRows = rows.filter((task) => matchesTodayFilter(task, tasks, today, mineFilter));
+    if (scope === "mine") {
+      const mineTasks = rows.filter((task) => matchesPriority(task, priorityId));
+      return priorityId === "all" ? count.line : countWork(mineTasks, today).line;
+    }
+    return countWork(tasksForPriority(tasksForOwner(tasksInPhase(tasks, activePhaseId), ownerId), priorityId), today).line;
+  }, [activePhaseId, count.line, ownerId, priorityId, rows, scope, tasks, today]);
+  const priorityRows = rows.filter((task) => matchesPriority(task, priorityId));
+  const mineCounts = countTodayFilters(priorityRows, today);
+  const mineRows = priorityRows.filter((task) => matchesTodayFilter(task, tasks, today, mineFilter));
 
   return (
     <div className="space-y-4">
@@ -146,6 +154,7 @@ export function TodayList({
             </label>
           ) : null}
           <OwnerSelect onChange={setOwnerId} tasks={tasks} value={ownerId} />
+          <PrioritySelect onChange={setPriorityId} value={priorityId} />
           <div className="flex items-center gap-1">
             <button
               aria-label="Collapse all"
@@ -182,12 +191,14 @@ export function TodayList({
           onUpdate={onUpdate}
           ownerId={ownerId}
           phaseId={activePhaseId}
+          priorityId={priorityId}
           tasks={tasks}
           today={today}
           viewCommand={viewCommand}
         />
       ) : (
       <div className="space-y-3">
+      <PrioritySelect onChange={setPriorityId} value={priorityId} />
       <StatusFilterBar counts={mineCounts} onChange={setMineFilter} value={mineFilter} />
       <section className="overflow-hidden rounded-md border border-slate-200 bg-white">
         <div className="hidden border-b border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 md:grid md:grid-cols-[minmax(0,1.5fr)_8rem_7.5rem_minmax(0,1fr)]">
@@ -198,7 +209,11 @@ export function TodayList({
         </div>
         {mineRows.length === 0 ? (
           <p className="px-4 py-6 text-sm text-slate-500">
-            {rows.length === 0 ? "Nothing is assigned to you." : mineEmptyCopy(mineFilter)}
+            {rows.length === 0
+              ? "Nothing is assigned to you."
+              : priorityRows.length === 0
+                ? "Nothing is at this priority."
+                : mineEmptyCopy(mineFilter)}
           </p>
         ) : (
           <ul className="divide-y divide-slate-100">
@@ -293,9 +308,12 @@ function WorkRow({
   return (
     <li className="grid gap-2 px-3 py-3 md:grid-cols-[minmax(0,1.5fr)_8rem_7.5rem_minmax(0,1fr)] md:items-center">
       <div className="min-w-0">
-        <button className="truncate text-left text-sm font-semibold text-slate-950 hover:text-brand" onClick={onOpen} type="button">
-          {task.title}
-        </button>
+        <div className="flex min-w-0 items-center gap-2">
+          <button className="truncate text-left text-sm font-semibold text-slate-950 hover:text-brand" onClick={onOpen} type="button">
+            {task.title}
+          </button>
+          <PriorityMark priority={task.priority} />
+        </div>
         <p className="mt-0.5 truncate text-xs text-slate-500">
           {task.project?.name ?? "Project"} · {task.project?.customer?.name ?? "No customer"} · {owner}
         </p>

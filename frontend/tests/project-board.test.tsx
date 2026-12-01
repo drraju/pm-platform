@@ -62,12 +62,16 @@ describe("Project board", () => {
         onMove={vi.fn()}
         tasks={[
           ...tasks,
-          { assignee: { firstName: "Grace", lastName: "Hopper" }, assigneeId: "grace", id: "other", status: "todo", title: "Compiler" },
+          { assignee: { firstName: "Grace", lastName: "Hopper" }, assigneeId: "grace", id: "other", priority: "high", status: "todo", title: "Compiler" },
         ] as ApiTask[]}
         today="2026-10-29"
       />,
     );
 
+    fireEvent.change(screen.getByLabelText("Priority"), { target: { value: "high" } });
+    expect(screen.getByText("Compiler")).toBeInTheDocument();
+    expect(screen.queryByText("Test2")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Priority"), { target: { value: "all" } });
     fireEvent.change(screen.getByLabelText("Owner"), { target: { value: "grace" } });
     expect(screen.getByText("Compiler")).toBeInTheDocument();
     expect(screen.queryByText("Test2")).not.toBeInTheDocument();

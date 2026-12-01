@@ -12,7 +12,10 @@ import {
   workStatusOptions,
 } from "@/features/work/work-count";
 import { OwnerSelect } from "@/components/work/owner-select";
+import { PriorityMark } from "@/components/work/priority-mark";
+import { PrioritySelect } from "@/components/work/priority-select";
 import { tasksForOwner } from "@/features/work/owner-filter";
+import { tasksForPriority } from "@/features/work/priority";
 import { outlinePlan, planParentId } from "@/features/work/plan-outline";
 import { OutlineMark, PlusIcon, TrashIcon } from "@/components/plan/outline-mark";
 import {
@@ -74,11 +77,12 @@ export function PlanOutline({
 }) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [ownerId, setOwnerId] = useState("all");
+  const [priorityId, setPriorityId] = useState("all");
   const [draft, setDraft] = useState<{ outlineRole: OutlineRole; parentTaskId: string | null } | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ApiTask | null>(null);
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
-  const visibleTasks = tasksForOwner(tasks, ownerId);
+  const visibleTasks = tasksForPriority(tasksForOwner(tasks, ownerId), priorityId);
   const rows = outlinePlan(visibleTasks).filter(({ task }) => !hasCollapsedAncestor(task, tasks, collapsed));
   const containers = visibleTasks.filter((task) => isWorkContainer(task, tasks)).length;
   const work = countWork(visibleTasks, today);
@@ -102,7 +106,10 @@ export function PlanOutline({
 
   return (
     <section className="space-y-3">
-      <OwnerSelect onChange={setOwnerId} tasks={tasks} value={ownerId} />
+      <div className="flex flex-wrap items-center gap-2">
+        <OwnerSelect onChange={setOwnerId} tasks={tasks} value={ownerId} />
+        <PrioritySelect onChange={setPriorityId} value={priorityId} />
+      </div>
     <section className="rounded-lg border border-slate-200 bg-white">
       <table className="w-full table-fixed border-collapse text-sm">
         <colgroup>
@@ -132,7 +139,7 @@ export function PlanOutline({
             <tr>
               <td className="px-3 py-8 text-sm text-slate-600" colSpan={8}>
                 {tasks.length > 0
-                  ? "Nothing is assigned to this owner."
+                  ? "Nothing matches this filter."
                   : canAdd
                     ? "Nothing is on this plan yet. Name the first phase."
                     : "This project has no work items yet."}
@@ -369,6 +376,7 @@ function PlanRow({
               {task.title}
             </p>
           )}
+          {isContainer ? null : <PriorityMark priority={task.priority} />}
         </div>
       </td>
       <td className="px-1 py-1.5 align-middle">

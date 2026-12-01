@@ -56,7 +56,7 @@ Opened from Projects, or from a customer. Tabs, in order:
 | --- | --- | --- |
 | Overview | Projects | Customer, lead, finish, health, overdue count, next milestone. The count uses the shared overdue rule |
 | Plan | Plan | Outline and Timeline of the same work items. Summary rows are containers. Depends on is a column on the outline |
-| Board | Board | The same work items in columns Not started, Doing, Blocked, Done. Owner filters the cards the same way as Today |
+| Board | Board | The same work items in columns Not started, Doing, Blocked, Done. Owner and priority filter the cards the same way as Today |
 | Team | Projects | Lead, contributors, viewers |
 | RAID | RAID | Risks, issues, assumptions, and dependencies for this project |
 
@@ -64,7 +64,7 @@ Documents, forecast, and baseline are not tabs. Add another tab only with a mile
 
 Clicking a work item on Today, the plan, or the board opens the same panel beside the list. It does not navigate away. A comment does not change status. A container does not take comments. A customer contact does not see comments.
 
-The Plan tab is two views, not a new tab. Outline columns are title, owner, start, finish, status, and Depends on. Owner filters the outline to one person, or to unassigned work, and keeps the folders those rows sit in. Finish is the Today due date. Depends on lists every predecessor of that task, and a lead adds a finish-to-start link on the row. Timeline draws a link when both tasks have a start or a finish, and says how many links are still waiting for a date. Cost and related files are not columns.
+The Plan tab is two views, not a new tab. Outline columns are title, owner, start, finish, status, and Depends on. Owner filters the outline to one person, or to unassigned work, and keeps the folders those rows sit in. Priority filters the same way. The priority itself is set in the work panel. Finish is the Today due date. Depends on lists every predecessor of that task, and a lead adds a finish-to-start link on the row. Timeline draws a link when both tasks have a start or a finish, and says how many links are still waiting for a date. Cost and related files are not columns.
 
 The page title is the project name. The breadcrumb is Projects / project name / tab.
 
@@ -79,7 +79,7 @@ The page title is the project name. The breadcrumb is Projects / project name / 
 
 ## Today
 
-Scope is Mine by default. Choosing a project is a filter, not a second product. Inside a project, Phase is a second filter: All phases, or one phase such as Integrations or Use cases. Owner is a third filter: all owners, one person, or unassigned work. The overdue line follows the phase and the owner. Collapse all folds the groups to their titles. Expand all, or the group title, opens the rows so owner, status, due, and next step can be set. No typed percent. The overdue line and the status chips follow the selected phase. A comment does not change status.
+Scope is Mine by default. Choosing a project is a filter, not a second product. Inside a project, Phase is a second filter: All phases, or one phase such as Integrations or Use cases. Owner is a third filter: all owners, one person, or unassigned work. Priority is a fourth: all priorities, or Critical, High, Medium, or Low. High and Critical show on the task title. The overdue line follows the phase, the owner, and the priority. Collapse all folds the groups to their titles. Expand all, or the group title, opens the rows so owner, status, due, and next step can be set. No typed percent. The overdue line and the status chips follow the selected phase. A comment does not change status.
 
 Mine is one list. Columns: work, project, customer, owner, status, due, next step. Status, due date, and next step are edited on the row. The title opens the side panel.
 

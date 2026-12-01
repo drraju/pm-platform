@@ -22,7 +22,9 @@ import {
   workStatusOptions,
   type StatusMix,
 } from "@/features/work/work-count";
+import { PriorityMark } from "@/components/work/priority-mark";
 import { tasksForOwner } from "@/features/work/owner-filter";
+import { tasksForPriority } from "@/features/work/priority";
 import {
   holdingLines,
   waitingLines,
@@ -72,6 +74,7 @@ type TodayProjectBoardProps = {
   onAddSubtask: (input: { parentTaskId: string; title: string }) => Promise<void>;
   onOpen: (task: ApiTask) => void;
   ownerId?: string;
+  priorityId?: string;
   onUpdate: (
     task: ApiTask,
     patch: {
@@ -131,11 +134,12 @@ export function TodayProjectBoard({
   onUpdate,
   ownerId = "all",
   phaseId = "all",
+  priorityId = "all",
   tasks,
   today,
   viewCommand = null,
 }: TodayProjectBoardProps) {
-  const scopedTasks = tasksForOwner(tasksInPhase(tasks, phaseId), ownerId);
+  const scopedTasks = tasksForPriority(tasksForOwner(tasksInPhase(tasks, phaseId), ownerId), priorityId);
   const containerKey = todayContainerIds(tasks).join("|");
   const [knownContainers, setKnownContainers] = useState(containerKey);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set(doneContainerIds(tasks)));
@@ -339,6 +343,7 @@ function TaskLine({
             <button className="truncate text-left font-medium text-slate-950" onClick={onOpen} type="button">
               {task.title}
             </button>
+            {isContainer ? null : <PriorityMark priority={task.priority} />}
             {canAddSubtask ? (
               <button
                 aria-label={`Add subtask under ${task.title}`}
