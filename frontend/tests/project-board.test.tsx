@@ -54,6 +54,26 @@ describe("Project board", () => {
     expect(screen.getByRole("region", { name: "Done column" })).toHaveTextContent("Test2");
   });
 
+  it("shows one owner's cards", () => {
+    render(
+      <ProjectBoard
+        canMove={() => true}
+        isSaving={false}
+        onMove={vi.fn()}
+        tasks={[
+          ...tasks,
+          { assignee: { firstName: "Grace", lastName: "Hopper" }, assigneeId: "grace", id: "other", status: "todo", title: "Compiler" },
+        ] as ApiTask[]}
+        today="2026-10-29"
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Owner"), { target: { value: "grace" } });
+    expect(screen.getByText("Compiler")).toBeInTheDocument();
+    expect(screen.queryByText("Test2")).not.toBeInTheDocument();
+    expect(screen.queryByText("Read API")).not.toBeInTheDocument();
+  });
+
   it("asks for a next step before a card can land in Blocked", () => {
     const onMove = vi.fn();
     render(<ProjectBoard canMove={() => true} isSaving={false} onMove={onMove} tasks={tasks} today="2026-10-29" />);

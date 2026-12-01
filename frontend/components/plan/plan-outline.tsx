@@ -11,6 +11,8 @@ import {
   workStatusLabel,
   workStatusOptions,
 } from "@/features/work/work-count";
+import { OwnerSelect } from "@/components/work/owner-select";
+import { tasksForOwner } from "@/features/work/owner-filter";
 import { outlinePlan, planParentId } from "@/features/work/plan-outline";
 import { OutlineMark, PlusIcon, TrashIcon } from "@/components/plan/outline-mark";
 import {
@@ -71,13 +73,15 @@ export function PlanOutline({
   today: string;
 }) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const [ownerId, setOwnerId] = useState("all");
   const [draft, setDraft] = useState<{ outlineRole: OutlineRole; parentTaskId: string | null } | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ApiTask | null>(null);
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
-  const rows = outlinePlan(tasks).filter(({ task }) => !hasCollapsedAncestor(task, tasks, collapsed));
-  const containers = tasks.filter((task) => isWorkContainer(task, tasks)).length;
-  const work = countWork(tasks, today);
+  const visibleTasks = tasksForOwner(tasks, ownerId);
+  const rows = outlinePlan(visibleTasks).filter(({ task }) => !hasCollapsedAncestor(task, tasks, collapsed));
+  const containers = visibleTasks.filter((task) => isWorkContainer(task, tasks)).length;
+  const work = countWork(visibleTasks, today);
   const containerWord = containers === 1 ? "container" : "containers";
   const summary = `${work.line} · ${containers} ${containerWord}`;
   const assignable = (members ?? []).filter((member) => member.role !== "viewer");
@@ -97,6 +101,8 @@ export function PlanOutline({
   const draftAfter = draft?.parentTaskId ? lastDescendantIndex(rows, tasks, draft.parentTaskId) : -1;
 
   return (
+    <section className="space-y-3">
+      <OwnerSelect onChange={setOwnerId} tasks={tasks} value={ownerId} />
     <section className="rounded-lg border border-slate-200 bg-white">
       <table className="w-full table-fixed border-collapse text-sm">
         <colgroup>
@@ -125,8 +131,12 @@ export function PlanOutline({
           {rows.length === 0 ? (
             <tr>
               <td className="px-3 py-8 text-sm text-slate-600" colSpan={8}>
-                {canAdd ? "Nothing is on this plan yet. Name the first phase." : "This project has no work items yet."}
-                {canAdd ? <AddRow isSaving={isSaving} label="Phase" onAdd={(title) => onAdd({ outlineRole: "phase", title })} /> : null}
+                {tasks.length > 0
+                  ? "Nothing is assigned to this owner."
+                  : canAdd
+                    ? "Nothing is on this plan yet. Name the first phase."
+                    : "This project has no work items yet."}
+                {canAdd && tasks.length === 0 ? <AddRow isSaving={isSaving} label="Phase" onAdd={(title) => onAdd({ outlineRole: "phase", title })} /> : null}
               </td>
             </tr>
           ) : (
@@ -235,6 +245,7 @@ export function PlanOutline({
           </div>
         </div>
       ) : null}
+    </section>
     </section>
   );
 }

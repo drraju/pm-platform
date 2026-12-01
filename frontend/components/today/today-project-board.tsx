@@ -22,6 +22,7 @@ import {
   workStatusOptions,
   type StatusMix,
 } from "@/features/work/work-count";
+import { tasksForOwner } from "@/features/work/owner-filter";
 import {
   holdingLines,
   waitingLines,
@@ -70,6 +71,7 @@ type TodayProjectBoardProps = {
   members?: BoardMember[];
   onAddSubtask: (input: { parentTaskId: string; title: string }) => Promise<void>;
   onOpen: (task: ApiTask) => void;
+  ownerId?: string;
   onUpdate: (
     task: ApiTask,
     patch: {
@@ -127,12 +129,13 @@ export function TodayProjectBoard({
   onAddSubtask,
   onOpen,
   onUpdate,
+  ownerId = "all",
   phaseId = "all",
   tasks,
   today,
   viewCommand = null,
 }: TodayProjectBoardProps) {
-  const scopedTasks = tasksInPhase(tasks, phaseId);
+  const scopedTasks = tasksForOwner(tasksInPhase(tasks, phaseId), ownerId);
   const containerKey = todayContainerIds(tasks).join("|");
   const [knownContainers, setKnownContainers] = useState(containerKey);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set(doneContainerIds(tasks)));

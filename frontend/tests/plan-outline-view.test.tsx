@@ -160,7 +160,10 @@ describe("Plan outline", () => {
     expect(screen.getByRole("columnheader", { name: "Finish" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Owner for Other work" }));
     expect(screen.queryByRole("option", { name: /View Only/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("option", { name: /Ada Lovelace/ }));
+    const ada = screen
+      .getAllByRole("option", { name: /Ada Lovelace/ })
+      .find((element) => element.tagName === "BUTTON");
+    fireEvent.click(ada!);
     expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ id: "theirs" }), { assigneeId: "user-2" });
 
     expect(screen.getByRole("img", { name: "Group" })).toBeInTheDocument();

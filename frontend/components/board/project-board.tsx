@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import type { ApiTask } from "@/features/projects";
+import { OwnerSelect } from "@/components/work/owner-select";
+import { tasksForOwner } from "@/features/work/owner-filter";
 import {
   countWork,
   isOverdueWork,
@@ -33,10 +35,12 @@ export function ProjectBoard({
   today: string;
 }) {
   const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [ownerId, setOwnerId] = useState("all");
   const [pending, setPending] = useState<{ status: ApiTask["status"]; taskId: string } | null>(null);
-  const cards = tasks.filter((task) => !isWorkContainer(task, tasks));
+  const visibleTasks = tasksForOwner(tasks, ownerId);
+  const cards = visibleTasks.filter((task) => !isWorkContainer(task, tasks));
   const containers = tasks.length - cards.length;
-  const work = countWork(tasks, today);
+  const work = countWork(visibleTasks, today);
   const containerWord = containers === 1 ? "container" : "containers";
 
   function requestMove(task: ApiTask, status: ApiTask["status"]) {
@@ -51,6 +55,7 @@ export function ProjectBoard({
 
   return (
     <section className="space-y-3">
+      <OwnerSelect onChange={setOwnerId} tasks={tasks} value={ownerId} />
       <div className="grid grid-cols-4 gap-3">
         {columns.map((column) => {
           const columnCards = cards.filter((task) => storedWorkStatus(task.status) === column.value);

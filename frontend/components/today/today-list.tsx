@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { HoldingNotes, StatusFilterBar, statusTone, TodayProjectBoard, WaitingNotes, type TodayViewCommand } from "@/components/today/today-project-board";
+import { OwnerSelect } from "@/components/work/owner-select";
+import { tasksForOwner } from "@/features/work/owner-filter";
 import { countTodayFilters, matchesTodayFilter, phaseChoices, tasksInPhase, type TodayFilter } from "@/features/work/today-outline";
 import { WorkPanel } from "@/components/work/work-panel";
 import type { ApiProject, ApiTask, ApiTaskExecutionUpdate } from "@/features/projects";
@@ -68,6 +70,7 @@ export function TodayList({
 }: TodayListProps) {
   const today = todayDate();
   const [mineFilter, setMineFilter] = useState<TodayFilter>("open");
+  const [ownerId, setOwnerId] = useState("all");
   const [phaseId, setPhaseId] = useState("all");
   const [viewCommand, setViewCommand] = useState<TodayViewCommand | null>(null);
   const [openId, setOpenId] = useState<string | null>(openTaskId ?? null);
@@ -79,9 +82,9 @@ export function TodayList({
   const phases = useMemo(() => phaseChoices(tasks), [tasks]);
   const activePhaseId = phaseId !== "all" && phases.some((phase) => phase.id === phaseId) ? phaseId : "all";
   const headline = useMemo(() => {
-    if (scope === "mine" || activePhaseId === "all") return count.line;
-    return countWork(tasksInPhase(tasks, activePhaseId), today).line;
-  }, [activePhaseId, count.line, scope, tasks, today]);
+    if (scope === "mine") return count.line;
+    return countWork(tasksForOwner(tasksInPhase(tasks, activePhaseId), ownerId), today).line;
+  }, [activePhaseId, count.line, ownerId, scope, tasks, today]);
   const mineCounts = countTodayFilters(rows, today);
   const mineRows = rows.filter((task) => matchesTodayFilter(task, tasks, today, mineFilter));
 
@@ -142,6 +145,7 @@ export function TodayList({
               </select>
             </label>
           ) : null}
+          <OwnerSelect onChange={setOwnerId} tasks={tasks} value={ownerId} />
           <div className="flex items-center gap-1">
             <button
               aria-label="Collapse all"
@@ -176,6 +180,7 @@ export function TodayList({
           onAddSubtask={onAddSubtask}
           onOpen={(task) => setOpenId(task.id)}
           onUpdate={onUpdate}
+          ownerId={ownerId}
           phaseId={activePhaseId}
           tasks={tasks}
           today={today}
