@@ -5,7 +5,7 @@ import type { ApiTask } from "@/features/projects";
 import { OwnerSelect } from "@/components/work/owner-select";
 import { PriorityMark } from "@/components/work/priority-mark";
 import { PrioritySelect } from "@/components/work/priority-select";
-import { tasksForOwner } from "@/features/work/owner-filter";
+import { personLabel as personName, tasksForOwner } from "@/features/work/owner-filter";
 import { tasksForPriority } from "@/features/work/priority";
 import {
   countWork,
@@ -263,7 +263,3 @@ function formatPlanDate(value?: string | null) {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
-function personName(person?: { email?: string; firstName?: string; lastName?: string } | null) {
-  const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ").trim();
-  return name || person?.email || "Unassigned";
-}

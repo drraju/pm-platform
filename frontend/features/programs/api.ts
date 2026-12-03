@@ -112,7 +112,4 @@ export function acceptProjectRequest(requestId: string, leadUserId: string) {
   );
 }
 
-export function personLabel(person: { email: string; firstName: string | null; lastName: string | null }) {
-  const name = [person.firstName, person.lastName].filter(Boolean).join(" ").trim();
-  return name || person.email;
-}
+export { personLabel } from "@/features/work/owner-filter";

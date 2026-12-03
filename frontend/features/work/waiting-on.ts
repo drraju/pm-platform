@@ -1,3 +1,4 @@
+import { personLabel } from "@/features/work/owner-filter";
 import { isOverdueWork, storedWorkStatus, type WorkCountTask } from "@/features/work/work-count";
 
 type WaitingPerson = {
@@ -122,8 +123,8 @@ function waitState(
 }
 
 function ownerName(task: WaitingTask) {
-  const name = [task.assignee?.firstName, task.assignee?.lastName].filter(Boolean).join(" ").trim();
-  if (name || task.assignee?.email) return name || task.assignee?.email || null;
-  if (!task.assigneeId) return "Unassigned";
-  return null;
+  if (!task.assignee && !task.assigneeId) return "Unassigned";
+  const label = personLabel(task.assignee, "");
+  if (label) return label;
+  return task.assigneeId ? null : "Unassigned";
 }

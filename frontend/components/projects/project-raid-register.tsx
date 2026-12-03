@@ -2,6 +2,7 @@
 
 import React, { FormEvent, useState } from "react";
 import type { ApiProjectMember, ApiRaidItem } from "@/lib/api/client";
+import { personLabel } from "@/features/work/owner-filter";
 
 const sections: Array<{
   empty: string;
@@ -77,11 +78,11 @@ type ProjectRaidRegisterProps = {
 };
 
 function personName(person?: {
+  email?: string | null;
   firstName?: string | null;
   lastName?: string | null;
 } | null) {
-  const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ");
-  return name || "Unassigned";
+  return personLabel(person, "Unassigned");
 }
 
 export function ProjectRaidRegister({

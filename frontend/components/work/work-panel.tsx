@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import type { ApiTask, ApiTaskExecutionUpdate } from "@/features/projects";
 import { HoldingNotes, WaitingNotes } from "@/components/today/today-project-board";
+import { personLabel as personName } from "@/features/work/owner-filter";
 import { outlineRoleOf } from "@/features/work/outline-role";
 import { priorityLabel, priorityOptions, storedPriority } from "@/features/work/priority";
 import { holdingLines, waitingLines, type WaitingDependency } from "@/features/work/waiting-on";
@@ -44,11 +45,6 @@ function commentWhen(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleString(undefined, { day: "numeric", hour: "numeric", minute: "2-digit", month: "short" });
-}
-
-function personName(person?: { email?: string | null; firstName?: string | null; lastName?: string | null } | null) {
-  const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ").trim();
-  return name || person?.email || "Unassigned";
 }
 
 function currentNextStep(task: ApiTask) {

@@ -5,7 +5,7 @@ import { HoldingNotes, StatusFilterBar, statusTone, TodayProjectBoard, WaitingNo
 import { OwnerSelect } from "@/components/work/owner-select";
 import { PriorityMark } from "@/components/work/priority-mark";
 import { PrioritySelect } from "@/components/work/priority-select";
-import { tasksForOwner } from "@/features/work/owner-filter";
+import { personLabel as personName, tasksForOwner } from "@/features/work/owner-filter";
 import { matchesPriority, tasksForPriority } from "@/features/work/priority";
 import { countTodayFilters, matchesTodayFilter, phaseChoices, tasksInPhase, type TodayFilter } from "@/features/work/today-outline";
 import { WorkPanel } from "@/components/work/work-panel";
@@ -470,7 +470,3 @@ function mineEmptyCopy(filter: TodayFilter) {
   return "Nothing is assigned to you.";
 }
 
-function personName(person?: { email?: string; firstName?: string; lastName?: string } | null) {
-  const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ").trim();
-  return name || person?.email || "Unassigned";
-}

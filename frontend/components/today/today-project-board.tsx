@@ -23,7 +23,7 @@ import {
   type StatusMix,
 } from "@/features/work/work-count";
 import { PriorityMark } from "@/components/work/priority-mark";
-import { tasksForOwner } from "@/features/work/owner-filter";
+import { personLabel as personName, tasksForOwner } from "@/features/work/owner-filter";
 import { tasksForPriority } from "@/features/work/priority";
 import {
   holdingLines,
@@ -38,11 +38,6 @@ type BoardMember = {
   user?: { email?: string | null; firstName?: string | null; lastName?: string | null } | null;
   userId: string;
 };
-
-function personName(person?: { email?: string | null; firstName?: string | null; lastName?: string | null } | null) {
-  const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ").trim();
-  return name || person?.email || "Unassigned";
-}
 
 const groupAccents = [
   { bar: "border-l-fuchsia-500", title: "text-fuchsia-700" },

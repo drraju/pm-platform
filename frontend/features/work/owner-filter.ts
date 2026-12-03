@@ -16,9 +16,12 @@ export type OwnerChoice = {
   label: string;
 };
 
+const placeholderNames = new Set(["member project", "platform_admin", "platform admin", "signed in user"]);
+
 export function personLabel(person?: NamedPerson | null, fallback = "Unassigned") {
   const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ").trim();
-  return name || person?.email || fallback;
+  if (name && !placeholderNames.has(name.toLowerCase())) return name;
+  return person?.email?.trim() || fallback;
 }
 
 export function ownerChoices<T extends OwnerTask>(tasks: readonly T[]): OwnerChoice[] {

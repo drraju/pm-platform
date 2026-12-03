@@ -1,6 +1,7 @@
 import React from "react";
 import { SectionCard } from "@/components/ui/card";
 import { SectionHeader } from "@/components/ui/section-header";
+import { personLabel } from "@/features/work/owner-filter";
 import type {
   ApiProjectMemberCandidate,
   ApiProjectMember,
@@ -139,9 +140,7 @@ export function ProjectWorkspaceTeam({
                 Name
               </p>
               <h3 className="font-semibold text-slate-950">
-                {member.user
-                  ? `${member.user.firstName} ${member.user.lastName}`
-                  : "Unknown user"}
+                {member.user ? personLabel(member.user, "Unknown user") : "Unknown user"}
               </h3>
             </div>
             <div>
