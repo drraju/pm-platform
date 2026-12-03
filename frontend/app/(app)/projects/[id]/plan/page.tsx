@@ -139,6 +139,19 @@ export default function ProjectPlanPage() {
       </div>
       {view === "timeline" ? (
         <PlanTimeline
+          canReschedule={canEditDates}
+          onReschedule={async (task, patch) => {
+            setIsSaving(true);
+            setError(null);
+            try {
+              const saved = await updateTask(task.id, patch);
+              setTasks((current) => current.map((item) => (item.id === saved.id ? { ...item, ...saved } : item)));
+            } catch (requestError) {
+              setError(requestError instanceof Error ? requestError.message : "Unable to move the dates");
+            } finally {
+              setIsSaving(false);
+            }
+          }}
           dependencies={dependencies.map((dependency) => ({
             id: dependency.id,
             predecessorTaskId: dependency.predecessorTaskId || dependency.predecessorTask?.id || "",
