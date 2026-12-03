@@ -41,6 +41,12 @@ type WorkPanelProps = {
   task: ApiTask;
 };
 
+function commentHeading(update: ApiTaskExecutionUpdate) {
+  const author = personName(update.updatedBy, "");
+  const when = update.updatedOn ? commentWhen(update.updatedOn) : "";
+  return [author, when].filter(Boolean).join(" · ");
+}
+
 function commentWhen(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
@@ -312,8 +318,8 @@ export function WorkPanel({
           <ul className="space-y-2">
             {(comments ?? []).map((update) => (
               <li className="rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-800" key={update.id}>
-                {update.updatedOn ? (
-                  <p className="mb-1 text-xs text-slate-500">{commentWhen(update.updatedOn)}</p>
+                {commentHeading(update) ? (
+                  <p className="mb-1 text-xs text-slate-500">{commentHeading(update)}</p>
                 ) : null}
                 {update.updateNotes}
               </li>

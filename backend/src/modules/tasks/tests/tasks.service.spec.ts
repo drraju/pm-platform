@@ -672,6 +672,7 @@ describe('TasksService', () => {
     ]);
     expect(taskExecutionUpdatesRepository.find).toHaveBeenCalledWith({
       order: { createdAt: 'DESC' },
+      relations: { updatedBy: true },
       where: { taskId },
       take: 10,
     });

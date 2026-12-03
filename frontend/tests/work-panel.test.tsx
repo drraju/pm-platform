@@ -148,6 +148,31 @@ describe("Work panel", () => {
     expect(screen.getByText("Holding up Go live · Unassigned")).toBeInTheDocument();
   });
 
+  it("names the person who wrote a comment", async () => {
+    render(
+      <WorkPanel
+        canComment
+        canEditTitle
+        isSaving={false}
+        onClose={vi.fn()}
+        onComment={vi.fn()}
+        onLoadComments={vi.fn().mockResolvedValue([
+          {
+            id: "note-1",
+            updateNotes: "Asked the vendor",
+            updatedBy: { email: "grace@example.com", firstName: "Grace", lastName: "Hopper" },
+            updatedOn: "2026-12-01T09:30:00.000Z",
+          },
+        ])}
+        onUpdate={vi.fn()}
+        task={task}
+      />,
+    );
+
+    expect(await screen.findByText("Asked the vendor")).toBeInTheDocument();
+    expect(screen.getByText(/Grace Hopper/)).toBeInTheDocument();
+  });
+
   it("does not offer comments on a container", () => {
     render(
       <WorkPanel

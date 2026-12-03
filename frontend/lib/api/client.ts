@@ -210,6 +210,11 @@ export type ApiTaskExecutionUpdate = {
     { previousValue: string | number | null; nextValue: string | number | null }
   > | null;
   updatedById?: string | null;
+  updatedBy?: {
+    email?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+  } | null;
   updatedOn?: string;
 };
 

@@ -625,6 +625,7 @@ export class TasksService {
     const task = await this.findOne(id, actor);
     const updates = await this.taskExecutionUpdatesRepository.find({
       order: { createdAt: 'DESC' },
+      relations: { updatedBy: true },
       where: { taskId: task.id },
       take: 10,
     });
@@ -1241,6 +1242,13 @@ export class TasksService {
       updateNotes: update.updateNotes ?? null,
       changes: update.changes ?? null,
       updatedById: update.updatedById ?? null,
+      updatedBy: update.updatedBy
+        ? {
+            email: update.updatedBy.email ?? null,
+            firstName: update.updatedBy.firstName ?? null,
+            lastName: update.updatedBy.lastName ?? null,
+          }
+        : null,
       updatedOn: update.createdAt,
     };
   }
